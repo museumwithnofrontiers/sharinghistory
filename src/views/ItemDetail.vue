@@ -15,7 +15,7 @@ import { hasEvents } from '../composables/timeline.js'
 // composables/sheet.js. What is this website's fills its slots: legacy's
 // italic notice before the name, the holding institution's partner line in
 // the sheet, a monument's special features and legacy's closing paragraph
-// (`notice_c`) under it, and, in the Related Content column, legacy's blocks
+// (`external_notice`) under it, and, in the Related Content column, legacy's blocks
 // in legacy's order — the timeline for this item, its bibliography (its own
 // page, Bibliography.vue), the related videos, then
 // where the item is on display (the exhibitions and the galleries).
@@ -111,7 +111,7 @@ const thgGalleryGroups = (record) => [{
     </template>
 
     <template #after-sheet="{ record, text, language, dir, glossary }">
-      <p v-if="text.notice_c" class="sharinghistory-notice-c" :dir="dir" v-html="mdInline(text.notice_c, { glossary })"></p>
+      <p v-if="text.external_notice" class="sharinghistory-notice-c" :dir="dir" v-html="mdInline(text.external_notice, { glossary })"></p>
       <SpecialFeatures
         :features="record.details ?? []"
         :tr="(feature) => tr('items', feature.id, language)"

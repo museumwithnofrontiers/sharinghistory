@@ -676,7 +676,7 @@ describe('website smoke test', () => {
     const countryId = 'ita'
     const countryName = countryTexts[countryId]?.name
     expect(countryName, 'fixture: Italy has an English name').toBeTruthy()
-    const visibleItalyItems = items.filter((i) => i.display_status !== 'N' && i.country_id === countryId)
+    const visibleItalyItems = items.filter((i) => i.searchable && i.country_id === countryId)
     expect(visibleItalyItems.length, 'fixture: Italy has visible items').toBeGreaterThan(12)
 
     const { app, host } = await mountSite(config, messages,
@@ -702,7 +702,7 @@ describe('website smoke test', () => {
   // carries a word found nowhere else.
   it('narrows the database results with the refine band\'s fourth keyword', async () => {
     const [items] = await loadEntities(['items'])
-    const fixture = items.find((i) => i.display_status !== 'N' && /worthy/i.test(itemTexts[i.id]?.name ?? ''))
+    const fixture = items.find((i) => i.searchable && /worthy/i.test(itemTexts[i.id]?.name ?? ''))
     expect(fixture, 'fixture: a visible item with a distinctive name word').not.toBeNull()
     const expectedName = itemTexts[fixture.id].name.replace(/[*_]/g, '')
 

@@ -30,7 +30,7 @@ const plain = (value) => removeEndingPoint(String(value ?? '').replace(/[\r\n]/g
 const shown = computed(() => {
   if (!item.value) return null
   const text = tr('items', item.value.id)
-  const place = [plain(text.location), plain(text.province), item.value.country_id ? labelOf('countries', item.value.country_id) : '']
+  const place = [plain(text.location), plain(text.region), item.value.country_id ? labelOf('countries', item.value.country_id) : '']
     .filter(Boolean)
     .join(', ')
   return {

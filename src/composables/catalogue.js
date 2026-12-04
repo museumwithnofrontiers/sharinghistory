@@ -172,13 +172,13 @@ export function resultTile(item, { tr, renderInline }) {
   const text = tr('items', item.id)
   const plain = (value) => removeEndingPoint(String(value ?? '').replace(/[\r\n]/g, ''))
   const dates = [plain(text.dates), plain(text.dynasty)].filter(Boolean).join(', ')
-  const location = [plain(text.location), plain(text.province), item.country_id ? labelOf('countries', item.country_id) : '']
+  const location = [plain(text.location), plain(text.region), item.country_id ? labelOf('countries', item.country_id) : '']
     .filter(Boolean)
     .join(', ')
   return {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
-    image: item.images?.[0]?.url ?? '',
+    image: item.thumbnail_url ?? '',
     name: renderInline(plain(text.name ?? item.internal_name)),
     lines: dates ? [renderInline(dates)] : [],
     holder: item.type === 'object' && text.holder ? renderInline(plain(text.holder)) : '',
@@ -220,13 +220,13 @@ export const permanentCollectionResultsSpec = {
 // The columns database_results.php searched for Keywords, in the package's
 // fields: the object's and the monument's.
 const LEGACY_COLUMNS = (item, text) => [
-  text.name, text.alternate_name, text.second_name, text.third_name, text.location, text.province, text.dates,
+  text.name, text.alternate_name, text.second_name, text.original_name, text.location, text.region, text.dates,
   text.dynasty, text.initial_owner, text.artist, text.keywords, text.materials, text.description,
-  text.description2, item.mwnf_reference, text.method_for_datation, text.datation_method, text.type,
+  text.short_description, item.mwnf_reference, text.method_for_datation, text.datation_method, text.type,
   item.start_date, item.end_date, text.owner, text.provenance, text.dimensions, text.artist_birthdate,
   text.artist_birthplace, text.artist_deathdate, text.artist_deathplace, text.period_activity,
   text.place_of_production, text.production_place, text.workshop, text.method_for_provenance,
-  text.provenance_method, text.obtention, text.obtention_method, text.archival, text.bibliography, text.author,
+  text.provenance_method, text.obtention, text.obtention_method, text.archival_reference, text.bibliography, text.author,
   text.holder, item.owner_reference,
   text.architects, text.patrons, text.monument_contact?.address, text.history,
 ]
@@ -238,8 +238,8 @@ const LEGACY_COLUMNS = (item, text) => [
 // listed everything; it searches the descriptive fields here.
 export const SEARCH_FIELDS = {
   keyword: LEGACY_COLUMNS,
-  name: (item, text) => [text.name, text.alternate_name, text.second_name, text.third_name],
-  location: (item, text) => [text.location, text.province],
+  name: (item, text) => [text.name, text.alternate_name, text.second_name, text.original_name],
+  location: (item, text) => [text.location, text.region],
   provenance: (item, text) => (item.type === 'monument' ? null : text.provenance),
   dynasty: (item, text) => text.dynasty,
   patron: (item, text) => (item.type === 'monument' ? text.patrons : null),
@@ -254,7 +254,7 @@ export const SEARCH_FIELDS = {
 // the country.
 export const SEARCH_SCORE = {
   keyword: (like, item, text, inCountry) => 2 * like(text.keywords) + 2 * like(item.mwnf_reference)
-    + like(text.name) + like(text.alternate_name) + like(text.second_name) + like(text.third_name)
+    + like(text.name) + like(text.alternate_name) + like(text.second_name) + like(text.original_name)
     + (inCountry ? 1 : 0),
   name: (like, item, text) => Number(like(text.name)),
   location: (like, item, text, inCountry) => (inCountry ? 1 : 0),
@@ -284,14 +284,14 @@ export function databaseRow(item, { tr, renderInline }) {
   return {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
-    image: item.images?.[0]?.url ?? '',
+    image: item.thumbnail_url ?? '',
     name: renderInline(plain(text.name ?? item.internal_name)),
     place: line(plain(text.location), country),
     dates: line(listed, dynasty),
     preview: {
       lines: [line(date, dynasty)],
       holder: item.type === 'object' && text.holder ? renderInline(plain(text.holder)) : '',
-      location: line(plain(text.location), plain(text.province), country),
+      location: line(plain(text.location), plain(text.region), country),
     },
   }
 }

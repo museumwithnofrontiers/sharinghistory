@@ -14,9 +14,9 @@ import { confirmedContaining, exhibitionAncestry, exhibitionsTree, minisiteAt } 
 // read, and the reverse item→exhibition lookup.
 
 // Items legacy kept only to illustrate Historical Background / timeline
-// pages (display_status 'N') are excluded from database search and Permanent
-// Collection browsing, exactly like the legacy site
-// (modules/database_results.php AND o.display_status='A'). Declared once,
+// pages are excluded from database search and Permanent Collection browsing,
+// as on the legacy site: the package says which, as `searchable`.
+// Declared once,
 // as `visible.items`, so `items`/`catalogue.entity('items')` read it
 // automatically. Exported too (as `itemVisible`, from `useData()`):
 // viewer-core's own generic entity access — the keyword index,
@@ -24,7 +24,7 @@ import { confirmedContaining, exhibitionAncestry, exhibitionsTree, minisiteAt } 
 // raw entity by name and applies no site rule of its own, so each of those
 // needs the rule directly, the way `catalogue.js`'s `inScope` re-exports it.
 function itemVisible(item) {
-  return item.display_status !== 'N'
+  return item.searchable
 }
 
 // English is the base language of every catalogue in the platform: every
