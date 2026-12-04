@@ -24,7 +24,7 @@ const plain = (key) => (c) => removeEndingPoint(String(c.text[key] ?? ''))
 function locationWithCountry(c) {
   const countryName = (id) => (id ? c.translations('countries')[id]?.name ?? '' : '')
   const address = c.record?.type === 'monument' ? c.text.monument_contact?.address : ''
-  return [address, c.text.location, c.text.province]
+  return [address, c.text.location, c.text.region]
     .map((part) => removeEndingPoint(part ?? ''))
     .concat(countryName(c.text.country_id_present_days), countryName(c.record.country_id))
     .filter(Boolean)
@@ -52,7 +52,7 @@ const monumentFacts = [
   { key: 'name', label: 'sharinghistory.sheet.nameOfMonument', value: plain('name') },
   { key: 'alsoKnownAs', label: 'sharinghistory.sheet.alsoKnownAs', value: plain('alternate_name') },
   { key: 'secondName', label: 'sharinghistory.sheet.secondNameMonument', value: plain('second_name') },
-  { key: 'originalName', label: 'sharinghistory.sheet.thirdNameMonument', value: plain('third_name') },
+  { key: 'originalName', label: 'sharinghistory.sheet.thirdNameMonument', value: plain('original_name') },
   { key: 'location', label: 'sharinghistory.sheet.location', value: locationWithCountry },
   // The holder text, then the partner it refers to (`PartnerPanel`'s summary),
   // rendered by ItemDetail.vue's `holder` slot (decision D3).
@@ -68,10 +68,10 @@ const objectFacts = [
   { key: 'name', label: 'sharinghistory.sheet.nameOfObject', value: plain('name') },
   { key: 'alsoKnownAs', label: 'sharinghistory.sheet.alsoKnownAs', value: plain('alternate_name') },
   { key: 'secondName', label: 'sharinghistory.sheet.secondNameObject', value: plain('second_name') },
-  { key: 'originalName', label: 'sharinghistory.sheet.thirdNameObject', value: plain('third_name') },
+  { key: 'originalName', label: 'sharinghistory.sheet.thirdNameObject', value: plain('original_name') },
   { key: 'location', label: 'sharinghistory.sheet.location', value: locationWithCountry },
-  { key: 'holder', label: 'sharinghistory.sheet.holdingInstitution', value: englishInstitution('holding_institution_org'), render: 'custom' },
-  { key: 'holdingInstitutionOriginal', label: 'sharinghistory.sheet.holdingInstitutionOriginal', value: plain('holding_institution_org') },
+  { key: 'holder', label: 'sharinghistory.sheet.holdingInstitution', value: englishInstitution('holder_original_name'), render: 'custom' },
+  { key: 'holdingInstitutionOriginal', label: 'sharinghistory.sheet.holdingInstitutionOriginal', value: plain('holder_original_name') },
   { key: 'originalOwner', label: 'sharinghistory.sheet.originalOwner', value: 'initial_owner' },
   { key: 'currentOwner', label: 'sharinghistory.sheet.currentOwner', value: 'owner' },
   { key: 'date', label: 'sharinghistory.sheet.dateOfObject', value: plain('dates') },
@@ -94,7 +94,7 @@ const copyright = { key: 'copyright', label: 'sharinghistory.sheet.copyrightInfo
 const monumentSections = [
   { key: 'history', label: 'sharinghistory.sheet.history', value: 'history' },
   { key: 'description', label: 'sharinghistory.sheet.description', value: 'description' },
-  { key: 'description2', label: 'sharinghistory.sheet.description', value: 'description2' },
+  { key: 'description2', label: 'sharinghistory.sheet.description', value: 'short_description' },
   { key: 'dynasty', label: 'sharinghistory.sheet.periodDynasty', value: plain('dynasty') },
   { key: 'datation', label: 'sharinghistory.sheet.monumentDatationMethod', value: 'method_for_datation' },
   { key: 'bibliography', label: 'sharinghistory.sheet.bibliography', value: 'bibliography' },
@@ -103,12 +103,12 @@ const monumentSections = [
 
 const objectSections = [
   { key: 'description', label: 'sharinghistory.sheet.description', value: 'description' },
-  { key: 'description2', label: 'sharinghistory.sheet.description', value: 'description2' },
+  { key: 'description2', label: 'sharinghistory.sheet.description', value: 'short_description' },
   { key: 'type', label: 'sharinghistory.sheet.typeOfObject', value: plain('type') },
   { key: 'obtention', label: 'sharinghistory.sheet.obtentionMethod', value: 'obtention' },
   { key: 'datation', label: 'sharinghistory.sheet.datationMethod', value: 'method_for_datation' },
   { key: 'provenanceMethod', label: 'sharinghistory.sheet.provenanceMethod', value: 'method_for_provenance' },
-  { key: 'archival', label: 'sharinghistory.sheet.archival', value: 'archival' },
+  { key: 'archival', label: 'sharinghistory.sheet.archival', value: 'archival_reference' },
   { key: 'bibliography', label: 'sharinghistory.sheet.bibliography', value: 'bibliography' },
   copyright,
 ]

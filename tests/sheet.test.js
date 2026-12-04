@@ -53,13 +53,13 @@ describe('the institution lines', () => {
   const monument = { id: 'm1', type: 'monument' }
 
   it("prints an object's holding institution in English and in its own language, as legacy did", () => {
-    const text = { holder: 'National Museum of Anthropology', holding_institution_org: 'Museo Nacional de Antropología' }
+    const text = { holder: 'National Museum of Anthropology', holder_original_name: 'Museo Nacional de Antropología' }
     expect(row(fieldsOf(object), 'holder').value({ record: object, text })).toBe('National Museum of Anthropology')
     expect(row(fieldsOf(object), 'holdingInstitutionOriginal').value({ record: object, text })).toBe('Museo Nacional de Antropología')
   })
 
   it('prints only the own-language line when legacy has no English name', () => {
-    const text = { holder: 'Ministério das Finanças', holding_institution_org: 'Ministério das Finanças' }
+    const text = { holder: 'Ministério das Finanças', holder_original_name: 'Ministério das Finanças' }
     expect(row(fieldsOf(object), 'holder').value({ record: object, text })).toBe('')
   })
 
@@ -75,10 +75,10 @@ describe('the location line', () => {
   const countries = { aut: { name: 'Austria' }, xxx: { name: 'Public domain' }, tun: { name: 'Tunisia' } }
   const ctx = (record, text) => ({ record, text, translations: () => countries })
 
-  it("composes legacy's line from the place, the province and the countries, without final periods", () => {
+  it("composes legacy's line from the place, the region and the countries, without final periods", () => {
     const line = row(fieldsOf(object), 'location').value
     expect(line(ctx({ ...object, country_id: 'xxx' }, { location: 'Vienna', country_id_present_days: 'aut' }))).toBe('Vienna, Austria, Public domain')
-    expect(line(ctx({ ...monument, country_id: 'tun' }, { location: 'Le Bardo.', province: 'Tunis', monument_contact: { address: 'Rue Mongi Slim' } }))).toBe(
+    expect(line(ctx({ ...monument, country_id: 'tun' }, { location: 'Le Bardo.', region: 'Tunis', monument_contact: { address: 'Rue Mongi Slim' } }))).toBe(
       'Rue Mongi Slim, Le Bardo, Tunis, Tunisia',
     )
   })
