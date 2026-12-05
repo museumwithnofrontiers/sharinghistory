@@ -19,9 +19,9 @@ const files = import.meta.glob('../../theme/assets/about/*.jpg', { eager: true, 
 const fileUrl = (name) => files[`../../theme/assets/about/${name}`]
 
 const pictures = computed(() => {
-  const byLegacyKey = new Map((items.value ?? []).map((item) => [item.backward_compatibility, item]))
+  const byId = new Map((items.value ?? []).map((item) => [item.id, item]))
   return ABOUT_PICTURES.map((picture) => {
-    const item = picture.item ? byLegacyKey.get(picture.item) : null
+    const item = picture.item ? byId.get(picture.item) : null
     const name = item ? mdStrip(labelOf('items', item.id)) : ''
     return { file: picture.file, src: fileUrl(picture.file), item, name }
   })

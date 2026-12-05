@@ -13,8 +13,8 @@ import { POLITICAL, timelineCountryOptions } from '../composables/timeline.js'
 // the perspective — their historical profiles and their political context
 // timelines — and "As Word". Every word is legacy's own
 // (sharinghistory.hb.*, sharinghistory.tlr.*); the portraits and countries
-// of each page are the site's (src/historicalBackground.json), by country
-// code where legacy matched names some of which have since changed.
+// of each page are the site's (src/historicalBackground.json), by the
+// page's collection id, the countries by country code where legacy matched names some of which have since changed.
 
 const props = defineProps({ page: { type: Number, required: true } })
 
@@ -23,14 +23,14 @@ const { byRank, labelOf, md, mdInline, tr } = useData()
 
 const index = computed(() => props.page - 1)
 const record = computed(() => historicalPerspectives.value[index.value] ?? null)
-const setting = computed(() => config.perspectives[index.value] ?? { portraits: [], countries: [] })
+const setting = computed(() => config.perspectives[record.value?.id] ?? { portraits: [], countries: [] })
 const portraits = computed(() =>
   setting.value.portraits.map((key) => ({ key, name: config.portraits[key], src: new URL(`../../theme/assets/hb/${key}.jpg`, import.meta.url).href })),
 )
-const title = computed(() => (record.value ? tr('collections', record.value.id)?.title ?? record.value.internal_name : ''))
+const title = computed(() => (record.value ? tr('collections', record.value.id)?.title ?? '' : ''))
 const others = computed(() =>
   historicalPerspectives.value
-    .map((other, i) => ({ id: other.id, title: mdInline(tr('collections', other.id)?.title ?? other.internal_name), page: i + 1 }))
+    .map((other, i) => ({ id: other.id, title: mdInline(tr('collections', other.id)?.title ?? ''), page: i + 1 }))
     .filter((other) => other.page !== props.page),
 )
 

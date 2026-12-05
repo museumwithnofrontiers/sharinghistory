@@ -1,0 +1,43 @@
+{
+  "_comment": "Each exhibition's pictures (theme/assets/exhibitions/, theme/assets/SOURCES.json), by its collection id: `home`, its tile on the home page; `entrance`, its picture on the exhibitions' entrance.",
+  "17d4d9ff-a2aa-56ff-af1c-4f5dc3ea3176": {
+    "home": "exhibitions/homeImg1.jpg",
+    "entrance": "exhibitions/item_1.jpg"
+  },
+  "5760ea9a-dc6f-52b5-bfd7-2c63dd3da757": {
+    "home": "exhibitions/homeImg3.jpg",
+    "entrance": "exhibitions/item_3.jpg"
+  },
+  "1f123df9-1e8c-522c-833c-709f517c53f5": {
+    "home": "exhibitions/homeImg4.jpg",
+    "entrance": "exhibitions/item_4.jpg"
+  },
+  "6b99dfaa-ab1c-5153-b0c4-a5823a98f95c": {
+    "home": "exhibitions/homeImg5.jpg",
+    "entrance": "exhibitions/item_5.jpg"
+  },
+  "8bebd45c-0749-50b8-ad43-dc6cb58c395b": {
+    "home": "exhibitions/homeImg6.jpg",
+    "entrance": "exhibitions/item_6.jpg"
+  },
+  "c3a68819-dcf2-5be4-8f9b-dcc45c8848e4": {
+    "home": "exhibitions/homeImg7.jpg",
+    "entrance": "exhibitions/item_7.jpg"
+  },
+  "2353a4ff-1dd5-5807-9b96-c146b09485c2": {
+    "home": "exhibitions/homeImg8.jpg",
+    "entrance": "exhibitions/item_8.jpg"
+  },
+  "c9335788-c5e2-5748-8aca-0d5e79500ab0": {
+    "home": "exhibitions/homeImg9.jpg",
+    "entrance": "exhibitions/item_9.jpg"
+  },
+  "a64d0674-78bf-5ac3-97ad-7d66056c91e2": {
+    "home": "exhibitions/homeImg10.jpg",
+    "entrance": "exhibitions/item_10.jpg"
+  },
+  "77fd6ce2-6118-5d1c-a682-046646e098fb": {
+    "home": "exhibitions/homeImg11.jpg",
+    "entrance": "exhibitions/item_11.jpg"
+  }
+}

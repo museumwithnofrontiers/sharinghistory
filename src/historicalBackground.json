@@ -1,5 +1,5 @@
 {
-  "_comment": "Legacy's Historical Background portraits (hb_slider/images, theme/assets/hb) with the names its pages wrote; the mosaic's ten columns, each an `a` portrait over its `b`; each perspective page's portraits and countries (modules/historical_background_pages.php, by country code).",
+  "_comment": "Legacy's Historical Background portraits (hb_slider/images, theme/assets/hb) with the names its pages wrote; the mosaic's ten columns, each an `a` portrait over its `b`; each perspective page's portraits and countries (modules/historical_background_pages.php, by country code), by the perspective's collection id (Arab, Ottoman, European).",
   "portraits": {
     "a1": "Muhammad ´Ali Pasha",
     "b1": "Sheikh Abdullah ibn Jassim",
@@ -22,18 +22,18 @@
     "a10": "Mulay ´Abd al-Rahman",
     "b10": "Otto von Bismarck"
   },
-  "perspectives": [
-    {
+  "perspectives": {
+    "b2026cd9-9966-52af-87ef-64b9cc42b6d9": {
       "portraits": ["a2", "a1", "b9", "a10", "b1", "b8", "a5", "b6"],
       "countries": ["dza", "egy", "jor", "lbn", "mar", "qat", "sau", "tun", "are"]
     },
-    {
+    "81a1ec61-70b1-59bd-9ce3-beb6a239541a": {
       "portraits": ["a2", "a1", "b9", "a10", "b1", "a9", "b2", "b8", "a3", "a5", "b5", "b6"],
       "countries": ["dza", "egy", "jor", "lbn", "mar", "qat", "mkd", "rou", "sau", "srb", "tun", "tur", "are"]
     },
-    {
+    "f2c86d9d-aeb9-5ab2-9706-edf298e0f3c0": {
       "portraits": ["a4", "a6", "b10", "a8", "b4", "a9", "b2", "a3", "b3", "b7"],
       "countries": ["aut", "fra", "deu", "hun", "ita", "prt", "mkd", "rou", "srb", "esp", "gbr"]
     }
-  ]
+  }
 }

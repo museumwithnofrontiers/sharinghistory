@@ -26,7 +26,7 @@ const columns = Array.from({ length: 10 }, (_, i) => [portrait(`a${i + 1}`), por
 const perspectives = computed(() =>
   historicalPerspectives.value.map((record, index) => ({
     id: record.id,
-    title: mdInline(tr('collections', record.id)?.title ?? record.internal_name),
+    title: mdInline(tr('collections', record.id)?.title ?? ''),
     to: { name: 'historical-background-page', params: { page: index + 1 }, query: { lang: locale.value } },
   })),
 )

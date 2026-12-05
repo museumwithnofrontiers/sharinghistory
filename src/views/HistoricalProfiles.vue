@@ -6,7 +6,7 @@ import { historicalProfileCountries, historicalProfileNodeRoute, historicalProfi
 import { useData } from '../composables/data.js'
 
 const { t } = useI18n()
-const { byRank, labelOf, mdStrip, tr } = useData()
+const { byRank, collectionTitleOf, labelOf, mdStrip } = useData()
 
 // A card links straight to the record's first page — the record's own bare
 // address needs the record loaded to resolve to one, which
@@ -19,7 +19,7 @@ const cards = computed(() =>
       return {
         title: labelOf('countries', record.country_id),
         image: record.images?.[0]?.url,
-        alt: mdStrip(tr('collections', record.id)?.title ?? record.internal_name),
+        alt: mdStrip(collectionTitleOf(record)),
         to: historicalProfileNodeRoute(firstPage ?? record),
       }
     }),

@@ -46,6 +46,27 @@ catalogue.loadEnglish()
 
 const { tr } = catalogue
 
+/**
+ * A record's name in the page language (whole-record fallback to English, as
+ * `tr`), or nothing: the site never shows a record's internal name.
+ */
+function labelOf(entity, id, { lang } = {}) {
+  if (!id) return ''
+  const name = tr(entity, id, typeof lang === 'string' ? lang : undefined)?.name
+  return name ? catalogue.mdStrip(name) : ''
+}
+
+/**
+ * A collection's title in the page language. A National Context page has no
+ * title of its own: it is shown under its country's name.
+ */
+function collectionTitleOf(collection) {
+  if (!collection) return ''
+  const title = tr('collections', collection.id)?.title
+  if (title) return title
+  return collection.country_id ? labelOf('countries', collection.country_id) : ''
+}
+
 const timelines = catalogue.entity('timelines')
 const timelineEvents = catalogue.entity('timeline_events')
 const collections = catalogue.entity('collections')
@@ -115,7 +136,7 @@ function exhibitionLinksForItem(record) {
     exhibitionId: link.exhibition_id,
     themeId: link.theme_id,
     at: link.at,
-    label: tr('collections', link.exhibition_id).title ?? collectionIndex.value.get(link.exhibition_id)?.internal_name ?? '',
+    label: collectionTitleOf(collectionIndex.value.get(link.exhibition_id) ?? { id: link.exhibition_id }),
   }))
 }
 
@@ -128,6 +149,8 @@ function minisitePlace(nodeId) {
 export function useData() {
   return {
     ...catalogue,
+    labelOf,
+    collectionTitleOf,
     timelines,
     timelineEvents,
     collections,

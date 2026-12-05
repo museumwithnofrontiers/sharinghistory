@@ -43,7 +43,11 @@ export default {
   // trailing slash) — the GitHub Pages address until the domain is decided,
   // matching the base path vite.config.js's BASE_PATH sets. Read by
   // sourceUrl() for the sheet's citation permalink; changes with the domain.
-  site: { origin: 'https://museumwithnofrontiers.github.io/sharinghistory' },
+  // `legacyHost`: the legacy host this site replaces. Once it points here, an
+  // old address (/about.php, /hcr_home.php …) reaches the build's 404 page,
+  // the site itself, which opens the page it names (viewer-core's legacy
+  // address table, as Publications does).
+  site: { origin: 'https://museumwithnofrontiers.github.io/sharinghistory', legacyHost: new URL('https://sharinghistory.museumwnf.org').host },
 
   // Every page is a website-specific view (below) reimplementing the legacy
   // site's own pages. The generic entity list/detail pages viewer-core can

@@ -81,7 +81,7 @@ export function bibliographyTitle(query, t) {
   const exhibitionId = query.theme === POLITICAL ? timelinesOf(query)[0]?.exhibition_id : query.theme
   const exhibition = (collections.value ?? []).find((c) => c.id === exhibitionId)
   const theme = exhibition
-    ? tr('collections', exhibition.id)?.title ?? exhibition.internal_name
+    ? tr('collections', exhibition.id)?.title ?? ''
     : query.theme === POLITICAL ? t('sharinghistory.timeline.politicalContext') : ''
   return `${theme} | ${country}`
 }

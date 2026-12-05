@@ -94,7 +94,7 @@ describe('legacy chrome', () => {
     // Every record legacy linked a picture to is in the package, so none
     // silently loses its link.
     const [items] = await loadEntities(['items'])
-    const keys = new Set(items.map((item) => item.backward_compatibility))
+    const keys = new Set(items.map((item) => item.id))
     const linked = ABOUT_PICTURES.filter((picture) => picture.item)
     for (const picture of linked) expect(keys.has(picture.item), picture.item).toBe(true)
     await vi.waitFor(() => expect(host.querySelectorAll('a.sh-about__picture')).toHaveLength(linked.length), { timeout: 15000 })
@@ -140,7 +140,7 @@ describe('legacy chrome', () => {
 
     // Legacy's links to its own partner pages land on the partner's page.
     const [partners] = await loadEntities(['partners'])
-    const byKey = new Map(partners.map((partner) => [partner.backward_compatibility, partner]))
+    const byKey = new Map(partners.map((partner) => [partner.id, partner]))
     for (const [index, sponsor] of sponsors.entries()) {
       const href = rows[index].querySelector('.sh-sponsors__logo a')?.getAttribute('href')
       if (sponsor.partner) {

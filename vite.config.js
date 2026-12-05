@@ -9,6 +9,8 @@ import { defineViewerConfig } from '@museumwnf/viewer-core/vite'
 // in the Vue runtime), instead of being duplicated here by hand.
 const viewerConfig = defineViewerConfig({
   dataPackage: '@museumwnf/sharinghistory-data',
+  // The 404 page is the site itself, so an old legacy address opens the page it names.
+  notFoundPage: true,
   plugins: [vue()],
 })
 

@@ -132,7 +132,7 @@ const escapeHtml = (value) =>
 export function legacyCitation(c, { permalink, year }) {
   const english = useDataPackage().tr('items', c.record.id, 'en')
   const writers = removeEndingPoint(renderPlain(String(english.author ?? ''))).trim()
-  const name = removeEndingPoint(renderPlain(String(c.text.name ?? c.record.internal_name ?? ''))).trim()
+  const name = removeEndingPoint(renderPlain(String(c.text.name ?? ''))).trim()
   const phrase = escapeHtml(c.tIn('sharinghistory.sheet.citationIn'))
   const sentence = `${[escapeHtml(writers), `"${escapeHtml(name)}"`].filter(Boolean).join(' ')} ${phrase} ${year}.`
   return permalink ? `${sentence} <br><i>${escapeHtml(permalink)}</i>` : sentence

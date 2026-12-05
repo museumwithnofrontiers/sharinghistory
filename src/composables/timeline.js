@@ -94,22 +94,26 @@ export function searchLine(query, t, separator = ' | ') {
     .join(separator)
 }
 
-/** The Word file's name, as legacy's export_hcr_content.php named it. */
+/** A name as a file name's part: "Economy and Trade" → "Economy-and-Trade". */
+const filePart = (text) => String(text ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+/** The Word file's name, as legacy's export_hcr_content.php named it, the theme by its title. */
 export function wordFile(query) {
   const { start, end } = periodOf(query)
-  const key = (record) => String(record?.backward_compatibility ?? '').split(':').pop()
-  const theme = query.theme === POLITICAL ? '2' : query.theme === ALL ? 'All-Themes' : key((exhibitions.value ?? []).find((e) => e.id === query.theme)) || 'none'
+  const exhibition = (exhibitions.value ?? []).find((e) => e.id === query.theme)
+  const theme = query.theme === POLITICAL ? 'Political-Context' : query.theme === ALL ? 'All-Themes' : filePart(exhibition && tr('collections', exhibition.id)?.title) || 'none'
   const country = query.country === ALL ? 'All-Countries' : query.country || 'none'
   return `${theme}-${country}-${start.replace(/ /g, '-')}-${end.replace(/ /g, '-')}-con.doc`
 }
 
 // An event's pictures, as the package lists them (its own, then its items'),
-// each with its words in the page's language and an item's way to its sheet.
+// each with its words in the page's language and an item's way to its sheet;
+// an item's picture with no caption of its own is captioned with the item's name.
 function eventPictures(event, text) {
   const captions = text.picture_captions ?? []
   return (event.pictures ?? []).map((picture, i) => ({
     image: picture.url,
-    caption: captions[i] ?? '',
+    caption: captions[i] || (picture.item_id ? labelOf('items', picture.item_id) : ''),
     to: picture.item_id ? { name: 'item', params: { id: picture.item_id } } : null,
   }))
 }
