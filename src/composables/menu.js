@@ -33,9 +33,13 @@ export function historicalProfileLinks() {
  * by title as legacy listed them (the package's rank). Until the titles have loaded a tile shows
  * no name, never the record's internal one (`sh_exhibition_1`).
  */
+// The page language, taken the first time the home page draws the tiles: the
+// list is recomputed later outside any component, where useI18n() has no app.
+let locale = null
+
 export function exhibitionTiles() {
   const { byRank, tr } = useData()
-  const { locale } = useI18n()
+  locale ??= useI18n().locale
   const byTitle = byRank('collections')
   return [...exhibitionList.value]
     .sort((a, b) => byTitle(a.id, b.id))
