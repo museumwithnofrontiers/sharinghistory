@@ -6,7 +6,7 @@ import { useData } from './data.js'
 // lists of its two forms, its search, its rows with their pictures, the
 // lines of words over the results and in the Word file, and its gallery.
 
-const { timelines, timelineEvents, exhibitions, itemById, labelOf, tr, md } = useData()
+const { byRank, countries, timelines, timelineEvents, exhibitions, labelOf, tr, md } = useData()
 
 function timelineOf(event) {
   return (timelines.value ?? []).find((row) => row.id === event.timeline_id) ?? null
@@ -27,17 +27,17 @@ const AFTER = DECADES[DECADES.length - 1]
 // Legacy's ORDER BY on a name, as MySQL's utf8_general_ci compares.
 const folded = (text) => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export const byLegacyText = (a, b) => (folded(a) < folded(b) ? -1 : folded(a) > folded(b) ? 1 : 0)
-const byLabel = (a, b) => byLegacyText(a.label, b.label)
-
-/** The countries of the timelines, by name. */
+/** The countries of the timelines, by name (the package's rank). */
 export function timelineCountryOptions() {
+  const byName = byRank('countries')
   const ids = new Set((timelines.value ?? []).map((row) => row.country_id).filter(Boolean))
-  return [...ids].map((id) => ({ value: id, label: labelOf('countries', id) })).sort(byLabel)
+  return [...ids].sort(byName).map((id) => ({ value: id, label: labelOf('countries', id) }))
 }
 
-/** The exhibitions that have a timeline, by title. */
+/** The exhibitions that have a timeline, by title (the package's rank). */
 export function timelineThemeOptions() {
-  return boundExhibitions().map((e) => ({ value: e.id, label: collectionTitle(e) })).sort(byLabel)
+  const byTitle = byRank('collections')
+  return boundExhibitions().sort((a, b) => byTitle(a.id, b.id)).map((e) => ({ value: e.id, label: collectionTitle(e) }))
 }
 
 /** Whether a period runs forward: an end before its start is refused. */
@@ -70,7 +70,7 @@ export function periodOf(query) {
 // Legacy printed a theme through ucwords(strtolower()).
 const ucwords = (text) => String(text ?? '').toLowerCase().replace(/(^|\s)(\S)/g, (match, space, letter) => space + letter.toUpperCase())
 function themeTitle(timeline, t) {
-  if (!timeline?.collection_id) return t('sharinghistory.timeline.politicalContext')
+  if (!timeline || timeline.kind === 'political') return t('sharinghistory.timeline.politicalContext')
   const exhibition = (exhibitions.value ?? []).find((e) => e.id === timeline.collection_id)
   return exhibition ? collectionTitle(exhibition) : ''
 }
@@ -103,41 +103,30 @@ export function wordFile(query) {
   return `${theme}-${country}-${start.replace(/ /g, '-')}-${end.replace(/ /g, '-')}-con.doc`
 }
 
-// An event's pictures, as legacy's sh_hcr_images listed them: its own
-// pictures, then those of the items it shows, each with its words — the
-// detail's justification, else the picture's caption, else the item's name —
-// and an item's way to its sheet.
-const plainText = (html) => String(html ?? '').replace(/<[^>]*>/g, '').trim()
-function eventPictures(event) {
-  const own = [...(event.images ?? [])]
-    .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-    .map((image) => ({ image: image.url, caption: plainText(image.alt_text), to: null }))
-  const shown = (event.item_ids ?? []).map((id) => itemById.value.get(id)).filter((item) => item?.images?.length).map((item) => {
-    const extra = Object.values(event.item_extras?.[item.id]?.texts ?? {})[0] ?? {}
-    return {
-      image: item.images[0].url,
-      caption: plainText(extra.detail_justification || item.images[0].alt_text || labelOf('items', item.id)),
-      to: { name: 'item', params: { id: item.id } },
-    }
-  })
-  return [...own, ...shown]
+// An event's pictures, as the package lists them (its own, then its items'),
+// each with its words in the page's language and an item's way to its sheet.
+function eventPictures(event, text) {
+  const captions = text.picture_captions ?? []
+  return (event.pictures ?? []).map((picture, i) => ({
+    image: picture.url,
+    caption: captions[i] ?? '',
+    to: picture.item_id ? { name: 'item', params: { id: picture.item_id } } : null,
+  }))
 }
 
 /** One event as legacy's row: its date, "Country | Theme", its description and its pictures. */
 export function eventRow(event, t) {
   const text = tr('timeline_events', event.id) ?? {}
-  const from = text.date_from_description || String(event.year_from ?? '')
-  const to = text.date_to_description || (event.year_to != null ? String(event.year_to) : '')
   const country = labelOf('countries', event.country_id)
   const theme = ucwords(themeTitle(timelineOf(event), t))
   return {
     id: event.id,
-    date: !to || to === from ? from : `${from} - ${to}`,
+    date: text.date_label ?? String(event.year_from ?? ''),
     country: `${country}\u00a0|\u00a0${theme}`,
     place: country,
     theme,
     html: text.description ? md(text.description) : '',
-    pictures: eventPictures(event),
+    pictures: eventPictures(event, text),
   }
 }
 
@@ -148,12 +137,12 @@ export function timelineSearch({ start, end, country, theme }) {
     .filter((event) => {
       const timeline = timelineOf(event)
       if (!timeline) return false
-      if (theme === POLITICAL && timeline.collection_id) return false
+      if (theme === POLITICAL && timeline.kind !== 'political') return false
       if (theme && theme !== POLITICAL && theme !== ALL && timeline.collection_id !== theme) return false
       if (country && country !== ALL && event.country_id !== country) return false
       return inLegacyPeriod(event, s, e)
     })
-    .sort((a, b) => a.year_from - b.year_from || String(a.date_from ?? '').localeCompare(String(b.date_from ?? '')))
+    .sort((a, b) => (a.sort_key ?? 0) - (b.sort_key ?? 0))
 }
 
 // Exhibitions that actually have a timeline bound to them — the legacy
@@ -171,7 +160,7 @@ function boundExhibitions() {
 // (the timelines' `exhibition_id`, `published: false`); a package without it
 // keeps decision D1's scope, the country's records of the period.
 
-const politicalExhibition = () => (timelines.value ?? []).find((row) => !row.collection_id && row.exhibition_id)?.exhibition_id ?? null
+const politicalExhibition = () => (timelines.value ?? []).find((row) => row.kind === 'political' && row.gallery_collection_id)?.gallery_collection_id ?? null
 
 function itemInLegacyPeriod(item, start, end) {
   const from = item.start_date
@@ -196,14 +185,11 @@ export function timelineGallerySpec(query) {
     keys: [],
     scope: (item) => (!under || under.has(item.id)) && (!country || item.country_id === country) && itemInLegacyPeriod(item, start, end),
     // Legacy's ORDER BY: the start, the end, the date's words, then the
-    // record's country and number.
-    sort: (list) => [...list].sort((a, b) => {
-      const x = String(a.backward_compatibility ?? '').split(':')
-      const y = String(b.backward_compatibility ?? '').split(':')
-      return (a.start_date ?? 0) - (b.start_date ?? 0) || (a.end_date ?? 0) - (b.end_date ?? 0)
+    // package's order (country, then working number).
+    sort: (list) => [...list].sort((a, b) =>
+      (a.start_date ?? 0) - (b.start_date ?? 0) || (a.end_date ?? 0) - (b.end_date ?? 0)
         || String(tr('items', a.id)?.dates ?? '').localeCompare(String(tr('items', b.id)?.dates ?? ''))
-        || String(x[3] ?? '').localeCompare(String(y[3] ?? '')) || Number(x[4]) - Number(y[4])
-    }),
+        || (a.sort_key ?? 0) - (b.sort_key ?? 0)),
     pageSize: 20,
     record: resultTile,
     summary: () => [],
@@ -213,9 +199,9 @@ export function timelineGallerySpec(query) {
 
 // ── The item's timeline window (hcr.php) ───────────────────────────────────
 
-/** Whether a country has events: legacy offered "Timeline for this item" then. */
+/** Whether a country has events (the package's `has_timeline`): legacy offered "Timeline for this item" then. */
 export function hasEvents(country) {
-  return Boolean(country) && (timelineEvents.value ?? []).some((event) => event.country_id === country)
+  return Boolean(country) && Boolean((countries.value ?? []).find((row) => row.id === country)?.has_timeline)
 }
 
 /** "1850 - 1900 A.D.", legacy's AD term. */

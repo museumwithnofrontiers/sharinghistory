@@ -27,10 +27,11 @@ import minisites from '../minisites.json'
 // An exhibition legacy did not list (`published: false`, its political
 // context) is not part of the tree: the package carries it for the
 // timeline's gallery alone (unpublishedItemsUnder below).
-const LEVELS = ['exhibition', 'theme', 'subtheme']
+// The package names each node's level in the published tree (`level`).
+const LEVELS = ['exhibition', 'theme', 'chapter']
 const rawTree = useCollectionTree({
   purpose: 'exhibitions-root',
-  childType: (node, depth) => node.published !== false && node.type === LEVELS[depth - 1],
+  childType: (node, depth) => node.level === LEVELS[depth - 1],
 })
 
 // A relation the curator did not confirm (`curator_status: 'N'`): legacy's

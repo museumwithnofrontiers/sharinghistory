@@ -189,7 +189,7 @@ describe('website smoke test', () => {
   // An item attached to a National Context collection links to the exhibition
   // introduction (themeId is null), not to the National Context id itself.
   it('links an item in a National Context to its exhibition, not the context', async () => {
-    const [collections] = await loadEntities(['collections', 'items'])
+    const [collections, items] = await loadEntities(['collections', 'items'])
     const nc = collections.find((c) => c.purpose === 'national-context' && c.items?.length)
     expect(nc, 'fixture: a National Context collection with items').toBeDefined()
     const itemId = nc.items[0].id
@@ -197,7 +197,7 @@ describe('website smoke test', () => {
     expect(exhibition, 'fixture: the National Context collection\'s exhibition').toBeDefined()
 
     const { exhibitionLinksForItem } = useData()
-    const links = exhibitionLinksForItem(itemId)
+    const links = exhibitionLinksForItem(items.find((item) => item.id === itemId))
     expect(links.some((l) => l.exhibitionId === nc.parent_id && l.themeId === null && l.at === 'introduction')).toBe(true)
     expect(links.every((l) => l.themeId !== nc.id)).toBe(true)
   })

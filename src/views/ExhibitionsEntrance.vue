@@ -19,7 +19,7 @@ import { useData } from '../composables/data.js'
 // leaves, as legacy did.
 
 const { t, locale } = useI18n()
-const { mdStrip, tr } = useData()
+const { byRank, mdStrip, tr } = useData()
 const config = useSiteConfig()
 const picture = (path) => chromeSource(config.chrome, path)
 
@@ -37,7 +37,7 @@ const exhibitions = computed(() =>
         picture: number ? picture(`exhibitions/item_${number}.jpg`) : null,
       }
     })
-    .sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })),
+    .sort((a, b) => byRank('collections')(a.id, b.id)),
 )
 
 const first = computed(() => exhibitions.value.find((exhibition) => exhibition.picture)?.picture ?? null)

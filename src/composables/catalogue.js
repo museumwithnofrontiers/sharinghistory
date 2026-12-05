@@ -18,7 +18,7 @@ import { useData } from './data.js'
 // read this one declaration.
 
 const {
-  collections, countries, exhibitions, exhibitionThemes, itemRow, itemVisible, labelOf, mdStrip, partners, tr,
+  byRank, collections, countries, exhibitions, exhibitionThemes, itemRow, itemVisible, labelOf, mdStrip, partners, tr,
 } = useData()
 
 // The predicate declared once, as `visible.items`, in data.js — re-exported
@@ -56,22 +56,18 @@ export const FACETS = {
 // National Context variants (purpose "national-context", #1505) hang under
 // exhibitions but are not part of the theme tree, so their items stay out.
 
-// National Context collections (purpose "national-context", #1505) carry no
-// title in any language — the importer writes only the internal name and the
-// country (sh-national-context-importer.ts) — because legacy never named
-// them on their own either: every list joined the country name instead
-// (class.nationalcontext.inc.php). Read through `labelOf`, not `tr(...).title`,
-// so a missing English translation still resolves.
+// A collection's title; a National Context page's is its country's name,
+// which the package gives it.
 export function collectionTitle(collection) {
-  if (collection.purpose === 'national-context') return labelOf('countries', collection.country_id)
   return mdStrip(tr('collections', collection.id)?.title ?? collection.internal_name)
 }
 
-/** `[{ value, label }]` of the exhibitions, by title. */
+/** `[{ value, label }]` of the exhibitions, by title (the package's rank). */
 export function exhibitionOptions() {
+  const byTitle = byRank('collections')
   return (exhibitions.value ?? [])
     .map((e) => ({ value: e.id, label: collectionTitle(e) }))
-    .sort((a, b) => a.label.localeCompare(b.label))
+    .sort((a, b) => byTitle(a.value, b.value))
 }
 
 /** The themes of one exhibition, in their order. */
@@ -165,24 +161,21 @@ export function inPeriod(item, start, end) {
   return true
 }
 
-// Legacy's tile (pclist_all.php): the name; the date and the free-text
-// dynasty; an object's holding museum (a monument's tile has none); the
-// location, the province and the country.
+// Legacy's tile (pclist_all.php), from the package's lines: the name; the
+// date and the free-text dynasty (`tile_dates`); an object's holding museum
+// (`holder_line`); the location, the province and the country
+// (`location_line`).
 export function resultTile(item, { tr, renderInline }) {
   const text = tr('items', item.id)
   const plain = (value) => removeEndingPoint(String(value ?? '').replace(/[\r\n]/g, ''))
-  const dates = [plain(text.dates), plain(text.dynasty)].filter(Boolean).join(', ')
-  const location = [plain(text.location), plain(text.region), item.country_id ? labelOf('countries', item.country_id) : '']
-    .filter(Boolean)
-    .join(', ')
   return {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
     image: item.thumbnail_url ?? '',
     name: renderInline(plain(text.name ?? item.internal_name)),
-    lines: dates ? [renderInline(dates)] : [],
-    holder: item.type === 'object' && text.holder ? renderInline(plain(text.holder)) : '',
-    location: renderInline(location),
+    lines: text.tile_dates ? [renderInline(text.tile_dates)] : [],
+    holder: text.holder_line ? renderInline(text.holder_line) : '',
+    location: renderInline(text.location_line ?? ''),
   }
 }
 
@@ -279,19 +272,18 @@ export function databaseRow(item, { tr, renderInline }) {
   const date = plain(text.dates)
   const listed = String(text.dates ?? '').length > 150 ? `${date.slice(0, 145)}...` : date
   const dynasty = plain(text.dynasty)
-  const country = item.country_id ? labelOf('countries', item.country_id) : ''
   const line = (...parts) => renderInline(parts.filter(Boolean).join(', '))
   return {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
     image: item.thumbnail_url ?? '',
     name: renderInline(plain(text.name ?? item.internal_name)),
-    place: line(plain(text.location), country),
+    place: renderInline(text.place_line ?? ''),
     dates: line(listed, dynasty),
     preview: {
-      lines: [line(date, dynasty)],
-      holder: item.type === 'object' && text.holder ? renderInline(plain(text.holder)) : '',
-      location: line(plain(text.location), plain(text.region), country),
+      lines: text.tile_dates ? [renderInline(text.tile_dates)] : [],
+      holder: text.holder_line ? renderInline(text.holder_line) : '',
+      location: renderInline(text.location_line ?? ''),
     },
   }
 }

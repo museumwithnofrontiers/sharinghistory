@@ -6,14 +6,14 @@ import { historicalProfileCountries, historicalProfileNodeRoute, historicalProfi
 import { useData } from '../composables/data.js'
 
 const { t } = useI18n()
-const { labelOf, mdStrip, tr } = useData()
+const { byRank, labelOf, mdStrip, tr } = useData()
 
 // A card links straight to the record's first page — the record's own bare
 // address needs the record loaded to resolve to one, which
 // HistoricalBackgroundCountry.vue does instead, for a bookmarked address.
 const cards = computed(() =>
   [...historicalProfileCountries.value]
-    .sort((a, b) => labelOf('countries', a.country_id).localeCompare(labelOf('countries', b.country_id)))
+    .sort((a, b) => byRank('countries')(a.country_id, b.country_id))
     .map((record) => {
       const firstPage = historicalProfilesTree.children(record.id)[0]
       return {

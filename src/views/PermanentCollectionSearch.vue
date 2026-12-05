@@ -13,12 +13,12 @@ import { DECADES, FACETS, exhibitionOptions } from '../composables/catalogue.js'
 // right. Every word is legacy's own (sharinghistory.pc.*); the lists' values
 // are the records' and the exhibitions' own.
 
-const { items } = useData()
+const { byRank, items } = useData()
 const { t, locale } = useI18n()
 const router = useRouter()
 const options = useFacets(items, FACETS)
 
-const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => a.label.localeCompare(b.label, locale.value)))
+const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => byRank('countries')(a.value, b.value)))
 const exhibitions = computed(() => exhibitionOptions())
 
 function open(query) {

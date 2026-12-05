@@ -20,10 +20,10 @@ import { historicalProfileCountries, historicalProfileNodeRoute } from '../compo
 // legacy's own (sharinghistory.pcr.*, sharinghistory.pc.*).
 
 const { t, locale } = useI18n()
-const { items, labelOf } = useData()
+const { byRank, items, labelOf } = useData()
 
 const options = useFacets(items, FACETS)
-const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => a.label.localeCompare(b.label, locale.value)))
+const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => byRank('countries')(a.value, b.value)))
 const exhibitions = computed(() => exhibitionOptions())
 const title = (id) => (id ? collectionTitle(collectionById(id) ?? { internal_name: '' }) : '')
 const picked = (value) => Boolean(value) && value !== 'none'
