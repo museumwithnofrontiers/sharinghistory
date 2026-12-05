@@ -1,5 +1,8 @@
 import { computed } from 'vue'
-import { useCollectionTree } from '@museumwnf/viewer-core'
+import { useCollectionTree, useDataPackage } from '@museumwnf/viewer-core'
+
+// Each tree's root, as the package names it (`manifest.sections`).
+const sections = useDataPackage().manifest.sections ?? {}
 
 // The Historical Profiles subtree — a country's own record and its ordered
 // pages — and the Historical Background subtree — the general perspectives
@@ -11,7 +14,7 @@ import { useCollectionTree } from '@museumwnf/viewer-core'
 // the country (and one project-level "general") records, and each record
 // parents nothing but its own ordered pages — no sibling noise to filter,
 // unlike the exhibitions tree's National Context collections.
-const rawProfilesTree = useCollectionTree({ purpose: 'historical-profiles-root' })
+const rawProfilesTree = useCollectionTree({ rootId: sections.historical_profiles })
 
 // Bounded the same way exhibitions.js bounds its own tree, and for the same
 // reason: the marker sits a level under the project collection
@@ -87,10 +90,10 @@ export function historicalProfileNodeRoute(node) {
 // never filled the "read more" text in) — both stay a small wrapper's own
 // list, in HistoricalBackground.vue.
 export const historicalPerspectivesTree = useCollectionTree({
-  purpose: 'historical-background-root',
-  childType: (node) => node.purpose !== 'topics-root',
+  rootId: sections.historical_background,
+  childType: (node) => node.id !== sections.topics,
 })
-export const historicalTopicsTree = useCollectionTree({ purpose: 'topics-root' })
+export const historicalTopicsTree = useCollectionTree({ rootId: sections.topics })
 
 export const historicalPerspectives = computed(() => {
   const root = historicalPerspectivesTree.root.value

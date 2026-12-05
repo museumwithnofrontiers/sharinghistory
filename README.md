@@ -34,9 +34,9 @@ different — and that shows in the shape of the data:
   in the collection tree.
 - **Sharing-History-only sections.** *Historical Background* (per-country
   illustrated essays, with maps) and *Historical Profiles* have their own
-  collection roots — `historical-background-root`, `historical-profiles-root`,
-  `topics-root` — next to the usual `exhibitions-root` and the 48
-  `national-context` collections.
+  collection trees; the package names each tree's root (`manifest.sections`:
+  `exhibitions`, `historical_profiles`, `historical_background`, `topics`),
+  next to the 48 National Context collections.
 - **Timelines are per country × exhibition**, not per country: 161 timelines
   over 1,509 events, so the timeline view needs a country *and* an exhibition
   filter.

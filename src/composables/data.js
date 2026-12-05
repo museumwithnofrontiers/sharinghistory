@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useCatalogue } from '@museumwnf/viewer-core'
+import { useCatalogue, useDataPackage } from '@museumwnf/viewer-core'
 import { exhibitionsTree, minisiteAt } from './exhibitions.js'
 
 // The website's records, read the one way every website reads them: through
@@ -81,21 +81,20 @@ const collections = catalogue.entity('collections')
 // datasets — a theme's children are SUBTHEMES ("Chapters" in the legacy UI),
 // a full third narrative level with its own intro, quotation and item grid.
 //
-// Section anchors are resolved by `purpose` (#1505); backward_compatibility
-// is informational only and never load-bearing here.
+// Section anchors are the package's `manifest.sections` (pass 6);
+// backward_compatibility is informational only and never load-bearing here.
 
 // The data package is single-context (one SH project), so each `*-root`
 // purpose occurs at most once.
-function findByPurpose(purpose) {
-  return (collections.value ?? []).find((c) => c.purpose === purpose) ?? null
-}
+// Each tree's root by the name the package gives it (`manifest.sections`).
+const sections = useDataPackage().manifest.sections ?? {}
 
 const collectionIndex = computed(() => new Map((collections.value ?? []).map((c) => [c.id, c])))
 /** A node's `children` in the package's published exhibition tree, in their order. */
 const childrenOf = (node) => (node?.children ?? []).map((id) => collectionIndex.value.get(id)).filter(Boolean)
 
 // The exhibitions legacy listed, in their order: the package's tree.
-const exhibitions = computed(() => childrenOf(findByPurpose('exhibitions-root')))
+const exhibitions = computed(() => childrenOf(collectionIndex.value.get(sections.exhibitions)))
 
 // Country-specific "National Context" variants of an exhibition
 // (purpose "national-context", type "collection") are attached under the

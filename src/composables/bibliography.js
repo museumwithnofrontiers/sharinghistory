@@ -1,5 +1,5 @@
 import { useData } from './data.js'
-import { ALL, POLITICAL, byLegacyText } from './timeline.js'
+import { ALL, POLITICAL } from './timeline.js'
 
 // Legacy's bibliography page (bibliography.php, modules/bibliography.php):
 // the bibliography of one record — an item, a historical profile — or of a
@@ -9,9 +9,9 @@ import { ALL, POLITICAL, byLegacyText } from './timeline.js'
 // `theme`, as the timeline's own query (composables/timeline.js).
 //
 // Each list is in the order legacy listed it, which is the package's own; a
-// country's timelines together, legacy listed once each, by text.
+// country's timelines together are the package's `timeline_bibliography`.
 
-const { collections, itemById, labelOf, timelines, translations, tr } = useData()
+const { collections, countries, itemById, labelOf, timelines, translations, tr } = useData()
 
 // The package keys every list by language code; the page shows the
 // languages with at least one entry.
@@ -51,13 +51,7 @@ export function bibliographyOf(query, itemLanguages = []) {
   if (!query.country || query.country === ALL || !query.theme) return {}
   const rows = timelinesOf(query)
   if (query.theme !== ALL) return byCode(rows[0]?.extra?.bibliography)
-  const merged = {}
-  for (const row of rows) {
-    for (const [code, list] of Object.entries(byCode(row.extra?.bibliography))) merged[code] = [...(merged[code] ?? []), ...list]
-  }
-  return Object.fromEntries(
-    Object.entries(merged).map(([code, list]) => [code, [...new Set(list)].sort((a, b) => byLegacyText(a, b))]),
-  )
+  return byCode((countries.value ?? []).find((country) => country.id === query.country)?.timeline_bibliography)
 }
 
 /** Whether the query has a bibliography, as legacy's link to it asks. */

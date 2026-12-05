@@ -24,9 +24,6 @@ export const POLITICAL = 'pc'
 const BEFORE = DECADES[0]
 const AFTER = DECADES[DECADES.length - 1]
 
-// Legacy's ORDER BY on a name, as MySQL's utf8_general_ci compares.
-const folded = (text) => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-export const byLegacyText = (a, b) => (folded(a) < folded(b) ? -1 : folded(a) > folded(b) ? 1 : 0)
 /** The countries of the timelines, by name (the package's rank). */
 export function timelineCountryOptions() {
   const byName = byRank('countries')
