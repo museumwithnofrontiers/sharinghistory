@@ -47,7 +47,7 @@ export default {
   // old address (/about.php, /hcr_home.php …) reaches the build's 404 page,
   // the site itself, which opens the page it names (viewer-core's legacy
   // address table, as Publications does).
-  site: { origin: 'https://museumwithnofrontiers.github.io/sharinghistory', legacyHost: 'sharinghistory.museumwnf.org' },
+  site: { origin: 'https://museumwithnofrontiers.github.io/sharinghistory', legacyHost: new URL('https://sharinghistory.museumwnf.org').host },
 
   // Every page is a website-specific view (below) reimplementing the legacy
   // site's own pages. The generic entity list/detail pages viewer-core can
