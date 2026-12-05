@@ -1,6 +1,5 @@
 import { computed } from 'vue'
-import { useCollectionTree } from '@museumwnf/viewer-core'
-import minisites from '../minisites.json'
+import { useCollectionTree, useDataPackage } from '@museumwnf/viewer-core'
 
 // The exhibition tree — exhibitions → themes → chapters — replaces the
 // hand-written parent_id walk this file used to be part of (the
@@ -29,8 +28,9 @@ import minisites from '../minisites.json'
 // timeline's gallery alone (unpublishedItemsUnder below).
 // The package names each node's level in the published tree (`level`).
 const LEVELS = ['exhibition', 'theme', 'chapter']
+// The tree's root, as the package names it (`manifest.sections`).
 const rawTree = useCollectionTree({
-  purpose: 'exhibitions-root',
+  rootId: useDataPackage().manifest.sections?.exhibitions,
   childType: (node, depth) => node.level === LEVELS[depth - 1],
 })
 
@@ -111,8 +111,7 @@ export const exhibitionList = computed(() => {
 // and its package keeps of them only what it shows — each exhibition's,
 // theme's and chapter's title, and which items each one places (the
 // Permanent Collection's exhibition filter, an item sheet's "on display in").
-// Where each one lives is this site's own configuration, src/minisites.json
-// (exhibition id → its address).
+// Where each one lives is the package's: each node's `url` (pass 6).
 
 /**
  * An exhibition's mini-site, in the page language: its home page, one of its
@@ -121,7 +120,7 @@ export const exhibitionList = computed(() => {
  * 0 the overview). Null for an exhibition with no mini-site.
  */
 export function minisiteHref(exhibitionId, language, at = null) {
-  const base = minisites[exhibitionId]
+  const base = rawTree.byId.value.get(exhibitionId)?.url?.replace(/#.*$/, '')
   if (!base) return null
   const query = language ? `?lang=${encodeURIComponent(language)}` : ''
   if (typeof at === 'string') return `${base}#/${at}${query}`

@@ -19,7 +19,7 @@ import { ALL, POLITICAL, timelineCountryOptions } from '../composables/timeline.
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const { byRank, collections, labelOf, tr } = useData()
+const { byRank, collections, labelOf } = useData()
 
 const byLabel = (a, b) => byRank('countries')(a.value, b.value)
 const profiles = computed(() =>
@@ -27,21 +27,19 @@ const profiles = computed(() =>
 )
 
 // Each country's maps: its historical profile's pictures of type `map`, in
-// their order, each with its words — the profile's `map_descriptions`,
-// keyed by legacy's map_id, which is the map's order on every profile — in
+// their order, each with its words — the image's own caption (`texts`) — in
 // the page's language, else English.
 const mapsOf = (country) =>
   (collections.value ?? [])
     .filter((c) => c.country_id === country)
-    .flatMap((c) => {
-      const words = tr('collections', c.id)?.extra?.map_descriptions ?? {}
-      return (c.images ?? [])
+    .flatMap((c) =>
+      (c.images ?? [])
         .filter((image) => image.type === 'map')
         .map((image) => {
-          const own = words[`map_${image.display_order}`] ?? {}
-          return { url: image.url, display_order: image.display_order, words: own[locale.value] ?? own.en ?? '' }
-        })
-    })
+          const texts = image.texts ?? {}
+          return { url: image.url, display_order: image.display_order, words: (texts[locale.value] ?? texts.en)?.caption ?? '' }
+        }),
+    )
     .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
 const mapCountries = computed(() => {
   const ids = new Set((collections.value ?? []).filter((c) => (c.images ?? []).some((image) => image.type === 'map')).map((c) => c.country_id).filter(Boolean))

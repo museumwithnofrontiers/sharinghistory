@@ -12,7 +12,6 @@ import partnerTexts from '@museumwnf/sharinghistory-data/translations/partners.e
 import { collectionTitle, inPeriod, itemIdsUnder } from '../src/composables/catalogue.js'
 import config from '../src/dataset.config.js'
 import { exhibitionsTree, minisiteHref } from '../src/composables/exhibitions.js'
-import minisites from '../src/minisites.json'
 import { historicalProfilesTree } from '../src/composables/history.js'
 import { OFFERED_LANGUAGES } from '../src/languages.js'
 import { useData } from '../src/composables/data.js'
@@ -123,13 +122,14 @@ describe('website smoke test', () => {
 
   // Each exhibition is a website of its own (a mini-site, inventory-app#2359):
   // this site lists the exhibitions and links each to its own address
-  // (src/minisites.json), and the addresses its exhibition pages had lead
-  // there.
+  // (the package's `url`, sharinghistory-data pass 6), and the addresses its
+  // exhibition pages had lead there.
   it('lists the exhibitions, each leading to its own website', async () => {
     await loadEntities(['collections'])
     const exhibitions = exhibitionsTree.children(exhibitionsTree.root.value.id)
     expect(exhibitions.length).toBeGreaterThan(0)
-    for (const exhibition of exhibitions) expect(minisites[exhibition.id], exhibition.internal_name).toMatch(/^https:\/\//)
+    const base = (exhibition) => exhibition.url?.replace(/#.*$/, '')
+    for (const exhibition of exhibitions) expect(base(exhibition), exhibition.id).toMatch(/^https:\/\//)
 
     // Legacy's landing page (exhibitions/AWE/index.php): its picture with the
     // title, and the exhibitions in legacy's order, by name.
@@ -142,7 +142,7 @@ describe('website smoke test', () => {
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })))
     const hrefs = links.map((a) => a.getAttribute('href'))
     expect(hrefs).toHaveLength(exhibitions.length)
-    for (const href of hrefs) expect(Object.values(minisites).some((base) => href.startsWith(base))).toBe(true)
+    for (const href of hrefs) expect(exhibitions.some((exhibition) => href.startsWith(base(exhibition)))).toBe(true)
     // The first exhibition's picture stands in the middle.
     expect(host.querySelector('.sh-exh__picture img')).not.toBeNull()
     app.unmount()
@@ -163,9 +163,10 @@ describe('website smoke test', () => {
       const page = exhibitionsTree.children(theme.id).filter(titled).indexOf(chapter) + 1
       expect(minisitePlace(chapter.id)).toEqual({ theme: themeNumber, page })
     }
-    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 3 })).toBe(`${minisites[exhibition.id]}#/theme/2/3?lang=en`)
-    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 0 })).toBe(`${minisites[exhibition.id]}#/theme/2?lang=en`)
-    expect(minisiteHref(exhibition.id, 'en', 'introduction')).toBe(`${minisites[exhibition.id]}#/introduction?lang=en`)
+    const base = exhibition.url.replace(/#.*$/, '')
+    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 3 })).toBe(`${base}#/theme/2/3?lang=en`)
+    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 0 })).toBe(`${base}#/theme/2?lang=en`)
+    expect(minisiteHref(exhibition.id, 'en', 'introduction')).toBe(`${base}#/introduction?lang=en`)
   }, 60000)
 
   // Legacy always named a National Context collection by its country

@@ -5,7 +5,7 @@ import { useData } from '../composables/data.js'
 import { minisiteHref } from '../composables/exhibitions.js'
 
 // An exhibition's pages left this site: each exhibition is a website of its
-// own (its mini-site, src/minisites.json). The addresses this site gave them
+// own (its mini-site, at the address the package names). The addresses this site gave them
 // lead there — an exhibition to the mini-site's home, its introduction and
 // further reading to the mini-site's own, a theme and a chapter to the same
 // page on the mini-site.
