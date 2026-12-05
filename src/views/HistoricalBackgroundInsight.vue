@@ -19,9 +19,9 @@ import { ALL, POLITICAL, timelineCountryOptions } from '../composables/timeline.
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const { collections, labelOf, tr } = useData()
+const { byRank, collections, labelOf, tr } = useData()
 
-const byLabel = (a, b) => a.label.localeCompare(b.label)
+const byLabel = (a, b) => byRank('countries')(a.value, b.value)
 const profiles = computed(() =>
   historicalProfileCountries.value.map((record) => ({ value: record.country_id, label: labelOf('countries', record.country_id), to: historicalProfileNodeRoute(record) })).sort(byLabel),
 )

@@ -19,7 +19,7 @@ import { POLITICAL, timelineCountryOptions } from '../composables/timeline.js'
 const props = defineProps({ page: { type: Number, required: true } })
 
 const { t, locale } = useI18n()
-const { labelOf, md, mdInline, tr } = useData()
+const { byRank, labelOf, md, mdInline, tr } = useData()
 
 const index = computed(() => props.page - 1)
 const record = computed(() => historicalPerspectives.value[index.value] ?? null)
@@ -34,7 +34,7 @@ const others = computed(() =>
     .filter((other) => other.page !== props.page),
 )
 
-const byName = (a, b) => a.label.localeCompare(b.label)
+const byName = (a, b) => byRank('countries')(a.id, b.id)
 const profiles = computed(() =>
   historicalProfileCountries.value
     .filter((country) => setting.value.countries.includes(country.country_id))

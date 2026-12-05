@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useCatalogue } from '@museumwnf/viewer-core'
-import { confirmedContaining, exhibitionAncestry, exhibitionsTree, minisiteAt } from './exhibitions.js'
+import { exhibitionsTree, minisiteAt } from './exhibitions.js'
 
 // The website's records, read the one way every website reads them: through
 // viewer-core's catalogue data layer, lazily. Each entity is a shared ref
@@ -69,14 +69,12 @@ function findByPurpose(purpose) {
   return (collections.value ?? []).find((c) => c.purpose === purpose) ?? null
 }
 
-const exhibitions = computed(() => {
-  const marker = findByPurpose('exhibitions-root')
-  if (!marker) return []
-  // An exhibition legacy did not list (`published: false`) is not one.
-  return (collections.value ?? [])
-    .filter((c) => c.parent_id === marker.id && c.published !== false)
-    .sort((a, b) => (a.display_order ?? 9999) - (b.display_order ?? 9999))
-})
+const collectionIndex = computed(() => new Map((collections.value ?? []).map((c) => [c.id, c])))
+/** A node's `children` in the package's published exhibition tree, in their order. */
+const childrenOf = (node) => (node?.children ?? []).map((id) => collectionIndex.value.get(id)).filter(Boolean)
+
+// The exhibitions legacy listed, in their order: the package's tree.
+const exhibitions = computed(() => childrenOf(findByPurpose('exhibitions-root')))
 
 // Country-specific "National Context" variants of an exhibition
 // (purpose "national-context", type "collection") are attached under the
@@ -87,15 +85,16 @@ const exhibitions = computed(() => {
 // Context is ever rendered).
 
 function exhibitionThemes(exhibitionId) {
-  return (collections.value ?? [])
-    .filter((c) => c.parent_id === exhibitionId && c.type === 'theme')
-    .sort((a, b) => (a.display_order ?? 9999) - (b.display_order ?? 9999))
-    .map((theme) => ({
-      ...theme,
-      chapters: (collections.value ?? [])
-        .filter((c) => c.parent_id === theme.id)
-        .sort((a, b) => (a.display_order ?? 9999) - (b.display_order ?? 9999)),
-    }))
+  return childrenOf(collectionIndex.value.get(exhibitionId)).map((theme) => ({ ...theme, chapters: childrenOf(theme) }))
+}
+
+/**
+ * A comparator of record ids by the rank of their names in the display
+ * language (the package's `sort_key`, legacy's utf8_general_ci order).
+ */
+function byRank(entity) {
+  const rank = (id) => tr(entity, id)?.sort_key ?? Number.MAX_SAFE_INTEGER
+  return (a, b) => rank(a) - rank(b)
 }
 
 // ── Item cross-links: which exhibitions/themes/chapters feature a given
@@ -106,51 +105,18 @@ function exhibitionThemes(exhibitionId) {
 // "which collections reference this item" is just a client-side reverse
 // lookup over the same data.
 //
-// The reverse lookup — which exhibitions/themes/chapters an item is
-// attached to — is `confirmedContaining(itemId)` (every collection
-// that carries the item directly, exhibition tree or not) narrowed by
-// `exhibitionAncestry`, which is `null` for a hit outside the exhibitions
-// tree (a Historical Background page can carry the same item) and the
-// node's exhibition-relative ancestry otherwise: `[]` for an item attached
-// to the exhibition itself, one theme for an item on a theme, two for an
-// item on a chapter.
-//
-// Each link leads to the page on the exhibition's mini-site (`at`): the
-// introduction, or the theme's overview. The mini-site numbers its themes in
-// English, the language every one of them offers, so they are counted here
-// by their English titles.
+// The package lists them on the item, as `on_display_in`: each exhibition
+// and theme that places it by a confirmed relation, with the page on the
+// exhibition's mini-site (`at`), the introduction or a theme's overview.
 const titledInEnglish = (node) => !!tr('collections', node.id).title?.trim()
 
-function exhibitionLinksForItem(itemId) {
-  const links = []
-  const seen = new Set()
-  // Confirmed relations only, in exhibitions legacy listed.
-  for (const node of confirmedContaining(itemId)) {
-    // SH items can be attached at three depths: to the exhibition itself
-    // (rel_*_exhibitions), to a theme (rel_*_themes), or to a chapter/
-    // subtheme (rel_*_subthemes — collapsed to its theme here).
-    const ancestry = exhibitionAncestry(node)
-    if (!ancestry) continue
-    const exhibition = ancestry.length === 0 ? node : ancestry[0]
-    if (exhibition.published === false) continue
-    // National Context collections (purpose "national-context") sit next to
-    // themes under an exhibition but link to the exhibition introduction,
-    // not to a theme page — their themeId is null (same as direct attachment).
-    const themeId = ancestry.length === 1 && node.purpose === 'national-context'
-      ? null
-      : ancestry.length === 1 ? node.id : ancestry.length === 2 ? ancestry[1].id : null
-    const key = `${exhibition.id}:${themeId ?? ''}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    const theme = themeId ? exhibitionsTree.byId.value.get(themeId) : null
-    links.push({
-      exhibitionId: exhibition.id,
-      themeId,
-      at: (theme && minisiteAt(theme, titledInEnglish)) || 'introduction',
-      label: tr('collections', exhibition.id).title ?? exhibition.internal_name,
-    })
-  }
-  return links
+function exhibitionLinksForItem(record) {
+  return (record?.on_display_in ?? []).map((link) => ({
+    exhibitionId: link.exhibition_id,
+    themeId: link.theme_id,
+    at: link.at,
+    label: tr('collections', link.exhibition_id).title ?? collectionIndex.value.get(link.exhibition_id)?.internal_name ?? '',
+  }))
 }
 
 /** Where a theme or a chapter is on its exhibition's mini-site (exhibitions.js `minisiteAt`). */
@@ -170,6 +136,7 @@ export function useData() {
     exhibitions,
     exhibitionThemes,
     exhibitionLinksForItem,
+    byRank,
     minisitePlace,
   }
 }

@@ -12,10 +12,11 @@ import { useData } from './data.js'
 
 /** The menu's Historical Profiles drop-down: each country with a profile, by name. */
 export function historicalProfileLinks() {
-  const { labelOf } = useData()
+  const { byRank, labelOf } = useData()
+  const byName = byRank('countries')
   return [...historicalProfileCountries.value]
+    .sort((a, b) => byName(a.country_id, b.country_id))
     .map((record) => ({ record, name: labelOf('countries', record.country_id) }))
-    .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ record, name }) => ({
       text: name,
       to: historicalProfileNodeRoute(historicalProfilesTree.children(record.id)[0] ?? record),

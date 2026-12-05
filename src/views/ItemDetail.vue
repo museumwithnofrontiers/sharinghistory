@@ -80,7 +80,7 @@ function holderPartner(record, language) {
 // Sharing History exhibitions (`gn_rel_exhibition_sh`).
 const onDisplayInGroups = (record) => [{
   heading: 'sharinghistory.item.relExhibition',
-  links: exhibitionLinksForItem(record.id).map((l) => ({
+  links: exhibitionLinksForItem(record).map((l) => ({
     label: mdInline(l.label),
     href: minisiteHref(l.exhibitionId, locale.value, l.at) ?? undefined,
   })),

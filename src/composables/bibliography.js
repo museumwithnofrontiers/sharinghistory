@@ -11,15 +11,14 @@ import { ALL, POLITICAL, byLegacyText } from './timeline.js'
 // Each list is in the order legacy listed it, which is the package's own; a
 // country's timelines together, legacy listed once each, by text.
 
-const { collections, entity, labelOf, timelines, translations, tr } = useData()
+const { collections, itemById, labelOf, timelines, translations, tr } = useData()
 
-// The package keys a timeline's lists by language id (ISO 639-3), and an
-// item's and a profile's by code; the page reads codes.
+// The package keys every list by language code; the page shows the
+// languages with at least one entry.
 function byCode(lists) {
-  const codes = new Map((entity('languages').value ?? []).map((row) => [row.id, row.code]))
   return Object.fromEntries(
     Object.entries(lists ?? {})
-      .map(([key, list]) => [codes.get(key) ?? key, Array.isArray(list) ? list.filter((entry) => typeof entry === 'string' && entry.trim()) : []])
+      .map(([key, list]) => [key, Array.isArray(list) ? list.filter((entry) => typeof entry === 'string' && entry.trim()) : []])
       .filter(([, list]) => list.length),
   )
 }
@@ -35,7 +34,9 @@ function timelinesOf({ country, theme }) {
 }
 
 function itemLists(id, languages) {
-  // Every translation of the item carries the same lists.
+  // The item's own (`bibliography`), else the lists its texts carry alike.
+  const own = itemById.value?.get(id)?.bibliography
+  if (own) return byCode(own)
   for (const code of languages) {
     const lists = translations('items', code)?.[id]?.structured_bibliography
     if (lists) return byCode(lists)

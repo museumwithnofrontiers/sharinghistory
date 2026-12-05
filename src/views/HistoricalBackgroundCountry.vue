@@ -24,7 +24,7 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const { itemById, labelOf, md, mdInline, tr } = useData()
+const { byRank, itemById, labelOf, md, mdInline, tr } = useData()
 
 const record = computed(() => historicalProfilesTree.byId.value.get(props.recordId) ?? null)
 const pages = computed(() => (record.value ? historicalProfilesTree.children(record.value.id) : []))
@@ -53,8 +53,8 @@ const pageRoute = (at) => ({ name: 'historical-profile', params: { recordId: pro
 // Every profile's country by its name, as legacy's #hbCnList.
 const countries = computed(() =>
   historicalProfileCountries.value
-    .map((profile) => ({ id: profile.id, label: labelOf('countries', profile.country_id), to: { ...historicalProfileNodeRoute(profile), query: { lang: locale.value } } }))
-    .sort((a, b) => a.label.localeCompare(b.label)),
+    .map((profile) => ({ id: profile.id, country: profile.country_id, label: labelOf('countries', profile.country_id), to: { ...historicalProfileNodeRoute(profile), query: { lang: locale.value } } }))
+    .sort((a, b) => byRank('countries')(a.country, b.country)),
 )
 
 // The page's pictures, each its item's first, captioned as legacy's: the
