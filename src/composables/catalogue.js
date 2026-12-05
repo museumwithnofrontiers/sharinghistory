@@ -18,7 +18,7 @@ import { useData } from './data.js'
 // read this one declaration.
 
 const {
-  byRank, collections, countries, exhibitions, exhibitionThemes, itemRow, itemVisible, labelOf, mdStrip, partners, tr,
+  byRank, collectionTitleOf, collections, countries, exhibitions, exhibitionThemes, itemRow, itemVisible, labelOf, mdStrip, partners,
 } = useData()
 
 // The predicate declared once, as `visible.items`, in data.js — re-exported
@@ -59,7 +59,7 @@ export const FACETS = {
 // A collection's title; a National Context page's is its country's name,
 // which the package gives it.
 export function collectionTitle(collection) {
-  return mdStrip(tr('collections', collection.id)?.title ?? collection.internal_name)
+  return mdStrip(collectionTitleOf(collection))
 }
 
 /** `[{ value, label }]` of the exhibitions, by title (the package's rank). */
@@ -172,7 +172,7 @@ export function resultTile(item, { tr, renderInline }) {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
     image: item.thumbnail_url ?? '',
-    name: renderInline(plain(text.name ?? item.internal_name)),
+    name: renderInline(plain(text.name ?? '')),
     lines: text.tile_dates ? [renderInline(text.tile_dates)] : [],
     holder: text.holder_line ? renderInline(text.holder_line) : '',
     location: renderInline(text.location_line ?? ''),
@@ -277,7 +277,7 @@ export function databaseRow(item, { tr, renderInline }) {
     id: item.id,
     to: { name: 'item', params: { id: item.id } },
     image: item.thumbnail_url ?? '',
-    name: renderInline(plain(text.name ?? item.internal_name)),
+    name: renderInline(plain(text.name ?? '')),
     place: renderInline(text.place_line ?? ''),
     dates: line(listed, dynasty),
     preview: {

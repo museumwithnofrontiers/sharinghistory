@@ -35,7 +35,7 @@ const shown = computed(() => {
     .join(', ')
   return {
     image: item.value.images?.[0]?.url ?? '',
-    name: mdInline(plain(text.name ?? item.value.internal_name)),
+    name: mdInline(plain(text.name ?? '')),
     lines: [[plain(text.dates), plain(text.dynasty)].filter(Boolean).join(', '), '', plain(text.holder), place],
   }
 })

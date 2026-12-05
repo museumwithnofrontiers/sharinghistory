@@ -2,6 +2,7 @@ import { useI18n } from '@museumwnf/viewer-core'
 import { exhibitionList, minisiteHref } from './exhibitions.js'
 import { historicalProfileCountries, historicalProfileNodeRoute, historicalProfilesTree } from './history.js'
 import { useData } from './data.js'
+import exhibitionPictures from '../exhibitionPictures.json'
 
 // The two parts of legacy's chrome that are drawn from the data rather than
 // written into the page: the Historical Profiles drop-down, one country per
@@ -23,25 +24,24 @@ export function historicalProfileLinks() {
     }))
 }
 
-// Legacy names an exhibition's home picture after its id
-// (`…/exhibitions/AWE/<id>/homeImg<id>.jpg`); the site keeps them under
-// theme/assets/exhibitions/ (theme/assets/SOURCES.json).
-const exhibitionNumber = (exhibition) => String(exhibition.backward_compatibility ?? '').split(':').pop()
+// Each exhibition's picture is the site's own, by its collection id
+// (src/exhibitionPictures.json).
 
 /**
  * The home page's tiles: every exhibition, its title from the package, over
  * legacy's picture, leading to the exhibition's own website (its mini-site),
- * by title as legacy listed them. Until the titles have loaded a tile shows
+ * by title as legacy listed them (the package's rank). Until the titles have loaded a tile shows
  * no name, never the record's internal one (`sh_exhibition_1`).
  */
 export function exhibitionTiles() {
-  const { tr } = useData()
+  const { byRank, tr } = useData()
   const { locale } = useI18n()
-  return exhibitionList.value
+  const byTitle = byRank('collections')
+  return [...exhibitionList.value]
+    .sort((a, b) => byTitle(a.id, b.id))
     .map((exhibition) => ({
-      image: `exhibitions/homeImg${exhibitionNumber(exhibition)}.jpg`,
+      image: exhibitionPictures[exhibition.id]?.home,
       text: tr('collections', exhibition.id)?.title ?? '',
       href: minisiteHref(exhibition.id, locale.value) ?? undefined,
     }))
-    .sort((a, b) => a.text.localeCompare(b.text, locale.value))
 }

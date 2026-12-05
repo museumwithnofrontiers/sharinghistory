@@ -25,7 +25,7 @@ const { byRank, items, labelOf } = useData()
 const options = useFacets(items, FACETS)
 const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => byRank('countries')(a.value, b.value)))
 const exhibitions = computed(() => exhibitionOptions())
-const title = (id) => (id ? collectionTitle(collectionById(id) ?? { internal_name: '' }) : '')
+const title = (id) => (id ? collectionTitle(collectionById(id) ?? { id }) : '')
 const picked = (value) => Boolean(value) && value !== 'none'
 
 // "Collections | Portugal | Theme | Subtheme | Chapter | 1820 to 1850": the

@@ -43,12 +43,12 @@ const back = [
 
 // Related Content's own parts: the related records by type, and Download:
 // the browser's print ("As PDF") and legacy's export.php ("As Word"), the
-// sheet's texts as a .doc named after the record's legacy key and language
-// (sh_objects:awe:pt:102 → object_awe_pt_102_en.doc).
+// sheet's texts as a .doc named after the record's name and the language
+// ("Tile panel" → Tile-panel_en.doc).
 const wordFile = (record, language) => {
-  const [, table, ...key] = String(record?.backward_compatibility ?? '').split(':')
-  const type = { sh_objects: 'object', sh_monuments: 'monument' }[table] ?? 'item'
-  return `${[type, ...key, language].join('_')}.doc`
+  const name = String(tr('items', record?.id, language)?.name ?? '')
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return `${name || record?.type || 'item'}_${language}.doc`
 }
 
 const related = {

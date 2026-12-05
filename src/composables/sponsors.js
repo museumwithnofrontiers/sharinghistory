@@ -22,9 +22,9 @@ export function internationalSponsors(t) {
     { id: 2, logo: s2, href: 'http://www.yasar.edu.tr/en/', name: t('sharinghistory.sponsors.name2'), remarks: t('sharinghistory.sponsors.remarks2') },
     { id: 3, logo: s3, href: 'http://www.kunstkultur.bka.gv.at/site/8138/default.aspx', name: t('sharinghistory.sponsors.name3'), remarks: t('sharinghistory.sponsors.remarks3') },
     { id: 4, logo: s4, href: 'http://www.bmeia.gv.at/en/', name: t('sharinghistory.sponsors.name4'), remarks: t('sharinghistory.sponsors.remarks4') },
-    { id: 5, logo: s5, partner: 'mwnf3_sharing_history:sh_partners:rm_01', name: t('sharinghistory.sponsors.name5'), remarks: t('sharinghistory.sponsors.remarks5') },
-    { id: 6, logo: s6, partner: 'mwnf3_sharing_history:sh_partners:tr_02', name: t('sharinghistory.sponsors.name6'), remarks: t('sharinghistory.sponsors.remarks6') },
-    { id: 7, logo: s7, partner: 'mwnf3_sharing_history:sh_partners:at_01', name: t('sharinghistory.sponsors.name7'), remarks: t('sharinghistory.sponsors.remarks7') },
+    { id: 5, logo: s5, partner: '8cde1ffe-e1cc-52a8-9261-ee16bcaac48f', name: t('sharinghistory.sponsors.name5'), remarks: t('sharinghistory.sponsors.remarks5') },
+    { id: 6, logo: s6, partner: '8f0d2773-afea-51e8-ab5b-624187d06f77', name: t('sharinghistory.sponsors.name6'), remarks: t('sharinghistory.sponsors.remarks6') },
+    { id: 7, logo: s7, partner: 'a3753de5-842a-5f0b-a8c7-50bb2e312ce6', name: t('sharinghistory.sponsors.name7'), remarks: t('sharinghistory.sponsors.remarks7') },
     { id: 9, logo: s9, href: 'http://www.bmwfw.gv.at/Seiten/default.aspx', name: t('sharinghistory.sponsors.name9'), remarks: t('sharinghistory.sponsors.remarks9') },
   ]
 }

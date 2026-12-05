@@ -4,6 +4,7 @@ import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '@museumwnf/viewer-layout'
 import { exhibitionList, minisiteHref } from '../composables/exhibitions.js'
 import { useData } from '../composables/data.js'
+import exhibitionPictures from '../exhibitionPictures.json'
 
 // Legacy's Virtual Exhibitions landing page (exhibitions/AWE/index.php): under
 // the site's header and menu, its picture (#backgroundImage) with the title,
@@ -23,18 +24,17 @@ const { byRank, mdStrip, tr } = useData()
 const config = useSiteConfig()
 const picture = (path) => chromeSource(config.chrome, path)
 
-// The exhibition's legacy number names its picture (<n>/item_<n>.jpg).
-const legacyNumber = (exhibition) => /:sh_exhibitions:(\d+)$/.exec(exhibition.backward_compatibility ?? '')?.[1]
-
+// Each exhibition's picture is the site's own, by its collection id
+// (src/exhibitionPictures.json).
 const exhibitions = computed(() =>
   exhibitionList.value
     .map((exhibition) => {
-      const number = legacyNumber(exhibition)
+      const file = exhibitionPictures[exhibition.id]?.entrance
       return {
         id: exhibition.id,
-        title: mdStrip(tr('collections', exhibition.id)?.title ?? exhibition.internal_name),
+        title: mdStrip(tr('collections', exhibition.id)?.title ?? ''),
         href: minisiteHref(exhibition.id, locale.value) ?? undefined,
-        picture: number ? picture(`exhibitions/item_${number}.jpg`) : null,
+        picture: file ? picture(file) : null,
       }
     })
     .sort((a, b) => byRank('collections')(a.id, b.id)),

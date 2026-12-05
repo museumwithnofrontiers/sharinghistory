@@ -40,7 +40,7 @@ const place = computed(() =>
         <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'partners', query: { lang: locale } }">{{ t('sharinghistory.pp.allPartners') }}</RouterLink>
       </p>
       <div class="mwnf-standalone-pmi__heading">
-        <h3 class="mwnf-standalone-pcr__heading">{{ removeEndingPoint(text.name ?? partner?.internal_name ?? '') }}</h3>
+        <h3 class="mwnf-standalone-pcr__heading">{{ removeEndingPoint(text.name ?? '') }}</h3>
         <p><i>{{ place }}</i></p>
       </div>
     </template>

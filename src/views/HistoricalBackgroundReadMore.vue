@@ -16,7 +16,7 @@ const { t, locale } = useI18n()
 const { mdInline, tr } = useData()
 
 const topics = computed(() =>
-  historicalTopics.value.map((topic) => ({ id: topic.id, title: mdInline(tr('collections', topic.id)?.title ?? topic.internal_name) })),
+  historicalTopics.value.map((topic) => ({ id: topic.id, title: mdInline(tr('collections', topic.id)?.title ?? '') })),
 )
 const href = (topic) => router.resolve({ name: 'historical-background-topic', params: { id: topic.id }, query: { lang: locale.value } }).href
 function open(topic) {

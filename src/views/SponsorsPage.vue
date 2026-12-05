@@ -25,7 +25,7 @@ const local = computed(() => props.kind === 'local')
 // page here.
 function withLink(sponsor) {
   if (!sponsor.partner) return { ...sponsor, external: true }
-  const partner = (partners.value ?? []).find((p) => p.backward_compatibility === sponsor.partner)
+  const partner = (partners.value ?? []).find((p) => p.id === sponsor.partner)
   return { ...sponsor, href: partner ? router.resolve({ name: 'partner', params: { id: partner.id } }).href : '', external: false }
 }
 
