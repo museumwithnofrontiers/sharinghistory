@@ -141,7 +141,8 @@ For real design work, use the live preview:
 
 - `src/dataset.config.js` is the website's whole declaration: dataset package,
   entities with generated list/detail routes, page shell + navigation, and
-  `extraViews` for the site's own pages. `src/main.js` should not need edits.
+  `extraViews` for the site's own pages. `src/main.js` only adds the old
+  addresses (below).
 - Site-specific pages live in `src/views/` and are declared as `extraViews`.
   A route named `home` replaces the engine's generic home page.
 - Tests: `npm run test` runs `tests/smoke.test.js`, which mounts the app
@@ -154,3 +155,15 @@ For real design work, use the live preview:
   secret.
 - The deployed base path comes from `BASE_PATH` at build time; the deploy
   workflow sets it to `/sharinghistory/` for GitHub Pages.
+- Old addresses: once `sharinghistory.museumwnf.org` points at this site, a
+  legacy link (`database_item.php?id=…`, `hcr_result.php?…`,
+  `bibliography.php?hbid=…`, an exhibition's `exhibitions/AWE/…` page) reaches
+  the build's 404 page, which is the site. `src/legacyAddresses.js` turns it
+  into the page that replaces it, with the selection its query made, before
+  the router starts. It reads the site's own fixed list of old ids,
+  `src/legacyIds.js` (written once from the data package; loaded only for an
+  old address). An address it does not know opens the not-found page.
+- The Database page is the global database search
+  (`StandaloneGlobalDatabaseSearch`, scoped to `sharinghistory`): this site's
+  items by default, every MWNF site's with "Search Overall MWNF Database".
+  The old `/database/results?q=…&field=…` addresses open the same search.

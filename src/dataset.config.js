@@ -3,6 +3,7 @@ import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import SiteShell from './SiteShell.vue'
 import { OFFERED_LANGUAGES } from './languages.js'
 import { exhibitionTiles, historicalProfileLinks } from './composables/menu.js'
+import { databaseQueryFromOld } from './legacyAddresses.js'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/SOURCES.json names where each one
@@ -236,16 +237,25 @@ export default {
       meta: { ...meta('permanent-collection', 'items', 'countries', 'partners', 'collections'), bannerTitle: 'sharinghistory.pcr.title' },
     },
     {
+      // The global database search (inventory-app ADR 005 point 12, pass 8
+      // W19): the form and its results on one page, this site's items by
+      // default, every MWNF site's with "Search Overall MWNF Database". The
+      // site's 453 Historical Background and Timeline-only items are searched
+      // too (the user, 2026-12-06), though legacy's database_results.php
+      // left them out.
       path: '/database',
       name: 'database',
-      component: () => import('./views/DatabaseSearch.vue'),
+      component: () => import('@museumwnf/viewer-layout/standalone').then((family) => family.StandaloneGlobalDatabaseSearch),
+      props: { scope: { site: 'sharinghistory' } },
       meta: meta('database'),
     },
     {
+      // The results page this site had before: its address now opens the
+      // same search on the page above.
       path: '/database/results',
       name: 'database-results',
-      component: () => import('./views/DatabaseResults.vue'),
-      meta: meta('database', 'items', 'countries'),
+      redirect: (to) => ({ name: 'database', query: databaseQueryFromOld(to.query) }),
+      meta: meta('database'),
     },
     {
       path: '/timeline',
