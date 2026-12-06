@@ -7,6 +7,9 @@ const globals = {
   console: 'readonly',
   process: 'readonly',
   URL: 'readonly',
+  URLSearchParams: 'readonly',
+  atob: 'readonly',
+  btoa: 'readonly',
 }
 
 export default [

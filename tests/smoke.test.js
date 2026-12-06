@@ -611,113 +611,17 @@ describe('website smoke test', () => {
     app.unmount()
   }, 60000)
 
-  // Legacy's database.php on the standalone family's form: three keyword rows
-  // and their categories, the period before 1800 to after 1930, English or
-  // French; legacy's check before searching; Go writes the results' query.
-  it("renders the Database entrance as legacy's database.php", async () => {
-    const { app, host, router } = await mountSite(config, messages, '#/database?lang=en')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-db')).not.toBeNull(), { timeout: 20000 })
-
-    expect(host.querySelector('.mwnf-standalone-db__criteria').textContent).toBe('Enter your criteria:')
-    const keywords = host.querySelectorAll('.mwnf-standalone-db__keyword')
-    expect(keywords.length).toBe(3)
-    const fields = host.querySelectorAll('.mwnf-standalone-db__field select')
-    expect([...fields[0].options].map((o) => o.value)).toEqual([
-      'keyword', 'name', 'location', 'provenance', 'dynasty', 'patron', 'artist', 'material', 'other',
-    ])
-
-    const [from, to] = host.querySelectorAll('.mwnf-standalone-db__dates select')
-    const years = [...from.options].map((o) => o.textContent)
-    expect(years.slice(1, 3)).toEqual(['Before 1800', '1800'])
-    expect(years.at(-1)).toBe('After 1930')
-    expect(from.options.length).toBe(17)
-    expect(to.options.length).toBe(17)
-    await vi.waitFor(() => expect([...host.querySelector('.mwnf-standalone-db__language select').options].map((o) => o.value)).toEqual(['', 'en', 'fr']), { timeout: 20000 })
-
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
-    host.querySelector('.mwnf-standalone-db__go button').click()
-    expect(alert).toHaveBeenCalledWith('Please enter one Keyword /Select one Language/ Select From To Dates')
-    alert.mockRestore()
-
-    keywords[0].value = 'trade'
-    keywords[0].dispatchEvent(new window.Event('input'))
-    fields[0].value = 'name'
-    fields[0].dispatchEvent(new window.Event('change'))
-    from.value = '1800'
-    from.dispatchEvent(new window.Event('change'))
-    host.querySelector('.mwnf-standalone-db__go button').click()
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database-results'), { timeout: 20000 })
-    expect(router.currentRoute.value.query).toMatchObject({ q: 'trade', field: 'name', from: '1800' })
-    app.unmount()
-  }, 30000)
-
-  // Legacy's database_results.php counts, read on legacy on 2026-11-02, one
-  // search a field: the keyword search over every column with the country
-  // and glossary expansions, the location's country match, an object-only
-  // field and the names.
-  it.each([
-    ['trade', 'keyword', 180],
-    ['Istanbul', 'location', 203],
-    ['silk', 'material', 46],
-    ['portrait', 'name', 43],
-    ['Tunis', 'keyword', 221],
-    ['ottoman', 'keyword', 411],
-  ])('finds legacy\'s count for "%s" in %s (%i)', async (q, field, count) => {
-    const { app, host } = await mountSite(config, messages, `#/database/results?lang=en&q=${encodeURIComponent(q)}&field=${field}`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-pcr__heading')?.textContent).toContain(`| ${count}\u00a0records`), { timeout: 30000 })
-    app.unmount()
-  }, 60000)
-
-  // Legacy's database_results.php: a word naming a country, in Location,
-  // finds that country's records (legacy's country match); the heading
-  // counts them, as "Results of your search | N records"; twelve a page, each
-  // its name and its place with the country's name.
-  it('renders database results for a country name typed into the Location field', async () => {
-    const [items] = await loadEntities(['items'])
-    const countryId = 'ita'
-    const countryName = countryTexts[countryId]?.name
-    expect(countryName, 'fixture: Italy has an English name').toBeTruthy()
-    const visibleItalyItems = items.filter((i) => i.searchable && i.country_id === countryId)
-    expect(visibleItalyItems.length, 'fixture: Italy has visible items').toBeGreaterThan(12)
-
-    const { app, host } = await mountSite(config, messages,
-      `#/database/results?lang=en&q=${encodeURIComponent(countryName)}&field=location`,
-    )
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 30000 })
-
-    const heading = host.querySelector('.mwnf-standalone-pcr__heading').textContent
-    expect(heading).toMatch(/^Results of your search \| \d+\u00a0records$/)
-    // A place named after the country ("Italy Street") counts too: a floor.
-    expect(Number(heading.match(/\| (\d+)/)[1])).toBeGreaterThanOrEqual(visibleItalyItems.length)
-    const cells = host.querySelectorAll('.mwnf-standalone-list__cell')
-    expect(cells.length).toBe(12)
-    // The country's records come first: the country match adds to their relevance.
-    expect(cells[0].textContent).toContain(`, ${countryName}`)
-    expect(host.querySelector('.mwnf-standalone-refine')).not.toBeNull()
-
-    app.unmount()
-  }, 60000)
-
-  // The refine band ANDs a fourth keyword onto the three the entrance wrote —
-  // asserted here narrowing a country's items down to the one whose name
-  // carries a word found nowhere else.
-  it('narrows the database results with the refine band\'s fourth keyword', async () => {
-    const [items] = await loadEntities(['items'])
-    const fixture = items.find((i) => i.searchable && /worthy/i.test(itemTexts[i.id]?.name ?? ''))
-    expect(fixture, 'fixture: a visible item with a distinctive name word').not.toBeNull()
-    const expectedName = itemTexts[fixture.id].name.replace(/[*_]/g, '')
-
-    const { app, host } = await mountSite(config, messages,
-      `#/database/results?lang=en&q=${encodeURIComponent(countryTexts[fixture.country_id].name)}&field=location&q4=worthy&field4=name&op4=AND`,
-    )
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 30000 })
-
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toContain('| 1\u00a0records')
-    expect(host.querySelectorAll('.mwnf-standalone-list__cell').length).toBe(1)
-    expect(host.querySelector('.mwnf-standalone-list__records').textContent).toContain(expectedName)
-
-    app.unmount()
-  }, 60000)
+  // The Database page is the global database search (pass 8, W19), scoped to
+  // this site; the results address it had before opens the same search.
+  it('searches the global database from the Database page', async () => {
+    const route = config.extraViews.find((r) => r.name === 'database')
+    const { StandaloneGlobalDatabaseSearch } = await import('@museumwnf/viewer-layout/standalone')
+    expect(await route.component()).toBe(StandaloneGlobalDatabaseSearch)
+    expect(route.props).toEqual({ scope: { site: 'sharinghistory' } })
+    const old = config.extraViews.find((r) => r.name === 'database-results')
+    expect(old.redirect({ query: { q: 'trade', field: 'name', q2: 'lisbon', field2: 'location', op2: 'or', from: '0', to: '1900', searchlanguage: 'fr', lang: 'en' } }))
+      .toEqual({ name: 'database', query: { q: 'trade', in: 'name', q2: 'lisbon', in2: 'location', op2: 'OR', until: '1900', searchlang: 'fr', lang: 'en' } })
+  })
 
   // Legacy's pc_entrance.php: "Sort by" and its five lists (the countries the
   // records carry, the themes, the partners, legacy's periods), "About" with
