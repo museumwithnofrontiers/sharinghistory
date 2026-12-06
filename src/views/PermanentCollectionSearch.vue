@@ -18,7 +18,12 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const options = useFacets(items, FACETS)
 
-const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) => byRank('countries')(a.value, b.value)))
+// Legacy's list left out "Public domain" (pc_entrance.php: `country != 'pd'`),
+// the inventory's `xxx` (pass 10, N12).
+const PUBLIC_DOMAIN = 'xxx'
+const countries = computed(() => (options.value.country ?? [])
+  .filter((option) => option.value !== PUBLIC_DOMAIN)
+  .sort((a, b) => byRank('countries')(a.value, b.value)))
 const exhibitions = computed(() => exhibitionOptions())
 
 function open(query) {

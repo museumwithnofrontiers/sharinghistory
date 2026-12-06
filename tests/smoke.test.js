@@ -538,6 +538,18 @@ describe('website smoke test', () => {
     empty.app.unmount()
   }, 90000)
 
+  // Legacy's bibliography.php with no parameter: every entry the package's
+  // bibliographies carry, each once, by its text (pass 10, R2).
+  it('renders the whole bibliography without a query', async () => {
+    const { app, host } = await mountSite(config, messages, '#/bibliography?lang=en')
+    await vi.waitFor(() => expect(host.querySelector('.sharinghistory-bib__entries p')).not.toBeNull(), { timeout: 20000 })
+    expect(host.querySelector('.sharinghistory-bib__empty')).toBeNull()
+    expect(host.querySelector('.sharinghistory-bib__title').textContent).toBe('')
+    expect(host.querySelectorAll('.sharinghistory-bib__entries p')).toHaveLength(15)
+    expect(host.querySelector('.mwnf-standalone-pages')).not.toBeNull()
+    app.unmount()
+  }, 60000)
+
   // Legacy's pm_partner_list.php: Back and Sponsors, then one row a country
   // by its name, its partners as "Name, City", and "See Associated Museums",
   // which opens the country's associated partners. A partner needs a name
@@ -633,6 +645,8 @@ describe('website smoke test', () => {
     const selects = host.querySelectorAll('.mwnf-standalone-pc select')
     expect([...selects].map((s) => s.options[0].textContent)).toEqual(['Country', 'Theme', 'Partners', 'Start Date', 'End Date'])
     await vi.waitFor(() => expect([...selects[0].options].map((o) => o.textContent)).toContain('Portugal'), { timeout: 20000 })
+    // Legacy left "Public domain" out of the list (pass 10, N12).
+    expect([...selects[0].options].map((o) => o.value)).not.toContain('xxx')
     expect([...selects[3].options].map((o) => o.textContent).slice(1, 3)).toEqual(['Before 1800', '1800'])
     expect(host.querySelector('.mwnf-standalone-pc__about').textContent).toContain('offers two ways to explore the items')
     selects[0].value = 'prt'

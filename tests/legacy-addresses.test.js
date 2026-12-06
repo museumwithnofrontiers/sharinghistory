@@ -101,6 +101,9 @@ describe('old addresses', () => {
     expect(route('/hb_result.php?country=pt')).toBe(`/historical-profiles/${profile}`)
     expect(route('/hb_result.php?country=pt&page=3&pageT=N')).toBe(`/historical-profiles/${profile}?page=3`)
     expect(route(`/bibliography.php?hbid=${b64(2)}`)).toBe(`/bibliography?profile=${legacyIds.hb['2']}`)
+    // No parameter: the whole bibliography (pass 10, R2).
+    expect(route('/bibliography.php')).toBe('/bibliography')
+    expect(route('/bibliography.php?lang=fr')).toBe('/bibliography?lang=fr')
     expect(route('/historical_background_pages.php?page=4')).toBe('/historical-background/perspective/4')
     expect(route('/historical_background_insight.php?mapcountry=pt')).toBe('/historical-background/insight?mapcountry=prt')
     expect(route('/about_hb_topics.php?tId=1')).toBe(`/historical-background/topic/${legacyIds.topics['1']}`)
