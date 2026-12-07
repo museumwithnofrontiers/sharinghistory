@@ -228,7 +228,8 @@ export function legacyRoute(href, ids) {
         const route = exhibitionRoute({ exhibition: lower(decodeParameter(get('theme'))) }, ids, 'further-reading')
         return route ? withLanguage(route) : null
       }
-      return null
+      // No parameter: legacy's whole bibliography (pass 10, R2).
+      return withLanguage('/bibliography')
     }
     case '/database_results.php':
       return `/database${databaseQuery(params, language)}`

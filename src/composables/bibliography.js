@@ -6,12 +6,13 @@ import { ALL, POLITICAL } from './timeline.js'
 // country's timelines — one theme's, the political context's, or all of
 // them — in each language legacy has it in. A query of one of three shapes:
 // `item`, an item's id; `profile`, a historical profile's id; `country` with
-// `theme`, as the timeline's own query (composables/timeline.js).
+// `theme`, as the timeline's own query (composables/timeline.js). No query:
+// the whole bibliography, as legacy's page without a parameter.
 //
 // Each list is in the order legacy listed it, which is the package's own; a
 // country's timelines together are the package's `timeline_bibliography`.
 
-const { collections, countries, itemById, labelOf, timelines, translations, tr } = useData()
+const { collections, countries, itemById, items, labelOf, timelines, translations, tr } = useData()
 
 // The package keys every list by language code; the page shows the
 // languages with at least one entry.
@@ -44,8 +45,34 @@ function itemLists(id, languages) {
   return {}
 }
 
+/**
+ * Legacy's whole bibliography (bibliography.php with no parameter: every
+ * entry, by its text): every list the package carries — the items', the
+ * historical profiles', the timelines' and the countries' — each entry once,
+ * alphabetical, by language code.
+ */
+export function allBibliographies() {
+  const merged = new Map()
+  const add = (lists) => {
+    for (const [code, list] of Object.entries(byCode(lists))) {
+      const entries = merged.get(code) ?? new Set()
+      list.forEach((entry) => entries.add(entry.trim()))
+      merged.set(code, entries)
+    }
+  }
+  for (const item of items.value ?? []) add(item.bibliography)
+  for (const collection of collections.value ?? []) add(tr('collections', collection.id)?.extra?.bibliography)
+  for (const row of timelines.value ?? []) add(row.extra?.bibliography)
+  for (const country of countries.value ?? []) add(country.timeline_bibliography)
+  return Object.fromEntries([...merged].map(([code, entries]) => [code, [...entries].sort((a, b) => a.localeCompare(b, code))]))
+}
+
+/** Whether a query names nothing: the whole bibliography. */
+export const isWholeBibliography = (query) => !query.item && !query.profile && !query.country && !query.theme
+
 /** The query's lists, by language code. */
 export function bibliographyOf(query, itemLanguages = []) {
+  if (isWholeBibliography(query)) return allBibliographies()
   if (query.item) return itemLists(query.item, itemLanguages)
   if (query.profile) return byCode(tr('collections', query.profile)?.extra?.bibliography)
   if (!query.country || query.country === ALL || !query.theme) return {}
