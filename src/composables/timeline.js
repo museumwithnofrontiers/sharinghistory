@@ -64,6 +64,15 @@ export function periodOf(query) {
   }
 }
 
+/**
+ * The period's names in the address (ADR 009: `from`/`to`; the router reads
+ * legacy's `start` and `end` as those) and in the pages (start/end).
+ */
+export const periodFromAddress = (query) => ({ start: query.from, end: query.to })
+export function periodToAddress({ start, end, ...rest }) {
+  return { ...rest, ...(start !== undefined ? { from: start } : {}), ...(end !== undefined ? { to: end } : {}) }
+}
+
 // Legacy printed a theme through ucwords(strtolower()).
 const ucwords = (text) => String(text ?? '').toLowerCase().replace(/(^|\s)(\S)/g, (match, space, letter) => space + letter.toUpperCase())
 function themeTitle(timeline, t) {
@@ -212,7 +221,7 @@ export const yearLabel = (t, years) => t('sharinghistory.hcr.ad').replace('[DATE
 // item's own country and dates; a chosen century runs a hundred years.
 export function itemTimelineSearch(item, query) {
   const country = query.country || item?.country_id || ''
-  if (query.start !== undefined && query.start !== '') return { country, start: Number(query.start), end: Number(query.start) + 100 }
+  if (query.from !== undefined && query.from !== '') return { country, start: Number(query.from), end: Number(query.from) + 100 }
   return { country, start: Number(item?.start_date) || 0, end: Number(item?.end_date) || 0 }
 }
 

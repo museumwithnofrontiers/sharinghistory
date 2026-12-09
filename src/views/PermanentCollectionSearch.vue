@@ -14,7 +14,7 @@ import { DECADES, FACETS, exhibitionOptions } from '../composables/catalogue.js'
 // are the records' and the exhibitions' own.
 
 const { byRank, items } = useData()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 const options = useFacets(items, FACETS)
 
@@ -27,11 +27,11 @@ const countries = computed(() => (options.value.country ?? [])
 const exhibitions = computed(() => exhibitionOptions())
 
 function open(query) {
-  router.push({ name: 'permanent-collection-results', query: { ...query, lang: locale.value } })
+  router.push({ name: 'permanent-collection-results', query: { ...query } })
 }
 
 function openPartners(value) {
-  if (value === 'SH') router.push({ name: 'partners', query: { lang: locale.value } })
+  if (value === 'SH') router.push({ name: 'partners' })
 }
 
 // Legacy's selectTimePeriod(): a start after the end is refused with its
@@ -44,7 +44,8 @@ function choosePeriod(key, value) {
     window.alert(t('sharinghistory.pc.alertPeriod'))
     return
   }
-  open({ start, end })
+  // `from`/`to` in the address (ADR 009).
+  open({ from: start, to: end })
 }
 </script>
 

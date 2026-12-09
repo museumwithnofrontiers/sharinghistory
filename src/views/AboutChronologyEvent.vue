@@ -17,7 +17,7 @@ import { freetileLayout } from '../composables/freetile.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { md, mdInline } = useData()
 
 const root = computed(() => chronology.value?.extra ?? {})
@@ -89,7 +89,7 @@ const people = computed(() =>
           <button type="button" class="mwnf-standalone-item__back-link" @click="$router.back()">{{ t('sharinghistory.chr.back') }}</button>
         </p>
         <p v-if="next" class="sh-chronology__next">
-          <RouterLink :to="{ name: 'about-chronology-event', params: { id: next.id }, query: { lang: locale } }">{{ t('sharinghistory.chr.next') }}</RouterLink>
+          <RouterLink :to="{ name: 'about-chronology-event', params: { id: next.id } }">{{ t('sharinghistory.chr.next') }}</RouterLink>
         </p>
       </div>
       <div class="sh-chronology__columns">

@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { useI18n, resolveQueryRef } from '@museumwnf/viewer-core'
 import { CatalogueResultsView } from '@museumwnf/viewer-layout/views'
 import { StandalonePagination, StandaloneResultsGrid } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
-import { ALL, POLITICAL, periodOf, timelineGallerySpec } from '../composables/timeline.js'
+import { ALL, POLITICAL, periodOf, timelineGallerySpec, periodFromAddress } from '../composables/timeline.js'
 import { collectionById, collectionTitle } from '../composables/catalogue.js'
 
 // The timeline's gallery as legacy's hcr_gallery.php, opened in a window of
@@ -19,7 +19,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { labelOf } = useData()
 
-const query = computed(() => ({ start: route.query.start, end: route.query.end, country: route.query.country, theme: route.query.theme }))
+const query = computed(() => ({ ...periodFromAddress(route.query), country: route.query.country, theme: resolveQueryRef('theme', route.query.theme) }))
 const spec = computed(() => timelineGallerySpec(query.value))
 
 // Legacy's "Timeline | 1850 to 1900 | Austria | Economy and Trade | Gallery".
@@ -41,7 +41,7 @@ const close = () => window.close()
     <template #before>
       <p class="mwnf-standalone-item__back mwnf-standalone-pcr__back">
         <button type="button" class="mwnf-standalone-item__back-link" @click="close">{{ t('sharinghistory.tlg.close') }}</button>
-        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'timeline', query: { lang: route.query.lang } }" :title="t('sharinghistory.tlg.startPageTooltip')">{{ t('sharinghistory.tlr.startPage') }}</RouterLink>
+        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'timeline' }" :title="t('sharinghistory.tlg.startPageTooltip')">{{ t('sharinghistory.tlr.startPage') }}</RouterLink>
       </p>
       <h3 class="mwnf-standalone-pcr__heading"><b>{{ t('sharinghistory.nav.timeline') }}</b> | {{ line }}</h3>
     </template>

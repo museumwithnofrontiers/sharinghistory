@@ -17,7 +17,7 @@ import { POLITICAL } from '../composables/timeline.js'
 // the portraits and their names are the site's (src/historicalBackground.json).
 
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { mdInline, tr } = useData()
 
 const portrait = (key) => ({ key, name: config.portraits[key], src: new URL(`../../theme/assets/hb/${key}.jpg`, import.meta.url).href })
@@ -27,7 +27,7 @@ const perspectives = computed(() =>
   historicalPerspectives.value.map((record, index) => ({
     id: record.id,
     title: mdInline(tr('collections', record.id)?.title ?? ''),
-    to: { name: 'historical-background-page', params: { page: index + 1 }, query: { lang: locale.value } },
+    to: { name: 'historical-background-page', params: { page: index + 1 } },
   })),
 )
 
@@ -36,10 +36,10 @@ const austria = computed(() => {
   return record ? historicalProfileNodeRoute(record) : null
 })
 const related = computed(() => [
-  { label: t('sharinghistory.hb.timeline'), to: { name: 'timeline-results', query: { theme: POLITICAL, lang: locale.value } }, target: '_blank' },
+  { label: t('sharinghistory.hb.timeline'), to: { name: 'timeline-results', query: { theme: POLITICAL } }, target: '_blank' },
   ...(austria.value ? [{ label: t('sharinghistory.hb.profiles'), to: austria.value, target: '_blank' }] : []),
   ...(router.hasRoute('historical-background-insight')
-    ? [{ label: t('sharinghistory.hb.maps'), to: { name: 'historical-background-insight', query: { lang: locale.value } } }]
+    ? [{ label: t('sharinghistory.hb.maps'), to: { name: 'historical-background-insight' } }]
     : []),
 ])
 </script>

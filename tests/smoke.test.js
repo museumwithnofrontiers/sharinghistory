@@ -21,6 +21,11 @@ import { useData } from '../src/composables/data.js'
 // nothing about the chrome — every text would render as its own name.
 const messages = mergeMessages(sharedTexts, { en: ownTexts })
 
+// ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
+// reference, `<slug>-<short id>`.
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
     const { app, host } = await mountSite(config, messages)
@@ -106,7 +111,8 @@ describe('website smoke test', () => {
       decodeURIComponent(a.getAttribute('href').split('/').pop().split('?')[0]),
     )
     expect(rowIds.length).toBeGreaterThan(0)
-    for (const id of rowIds) expect(scopedIds.has(id)).toBe(true)
+    const scopedShort = new Set([...scopedIds].map((id) => id.slice(0, 8)))
+    for (const id of rowIds) expect(scopedShort.has(id.slice(-8))).toBe(true)
     expect(host.querySelector('.sharinghistory-pcr__navigation').textContent).toBe('Navigation by Theme')
     app.unmount()
 
@@ -164,9 +170,9 @@ describe('website smoke test', () => {
       expect(minisitePlace(chapter.id)).toEqual({ theme: themeNumber, page })
     }
     const base = exhibition.url.replace(/#.*$/, '')
-    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 3 })).toBe(`${base}#/theme/2/3?lang=en`)
-    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 0 })).toBe(`${base}#/theme/2?lang=en`)
-    expect(minisiteHref(exhibition.id, 'en', 'introduction')).toBe(`${base}#/introduction?lang=en`)
+    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 3 })).toBe(`${base}#/en/theme/2/3`)
+    expect(minisiteHref(exhibition.id, 'en', { theme: 2, page: 0 })).toBe(`${base}#/en/theme/2`)
+    expect(minisiteHref(exhibition.id, 'en', 'introduction')).toBe(`${base}#/en/introduction`)
   }, 60000)
 
   // Legacy always named a National Context collection by its country
@@ -270,10 +276,10 @@ describe('website smoke test', () => {
 
     // The redirect (`router.replace`) lands on the record's own first page.
     await vi.waitFor(
-      () => expect(decodeURIComponent(window.location.hash)).toContain(fixture.pages[0].id),
+      () => expect(decodeURIComponent(window.location.hash)).toContain(`-${fixture.pages[0].id.slice(0, 8)}`),
       { timeout: 20000 },
     )
-    expect(decodeURIComponent(window.location.hash)).toContain(fixture.record.id)
+    expect(decodeURIComponent(window.location.hash)).toMatch(new RegExp(`#/en/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(0, 8)}/`))
     expect(host.querySelector('.sh-hp__country')).not.toBeNull()
     expect(host.querySelector('.sh-hp__pages').textContent).toContain(`${messages.en['sharinghistory.hp.page']} 1 ${messages.en['sharinghistory.hp.of']} ${fixture.pages.length}`)
     expect(host.querySelector('.sh-hp__pages a')).not.toBeNull()
@@ -313,14 +319,14 @@ describe('website smoke test', () => {
     const summary = host.querySelector('.mwnf-partner-panel--summary')
     expect(summary).not.toBeNull()
     expect(summary.textContent).toContain('About')
-    expect(summary.querySelector('a').getAttribute('href')).toBe(`#/partner/${object.partner_id}`)
+    expect(summary.querySelector('a').getAttribute('href')).toMatch(refHref('partner', object.partner_id))
 
     // The citation's permalink (viewer-core's sourceUrl, sharinghistory#52):
     // the declared site origin plus this record's own hash route.
     const creditLink = host.querySelector('.mwnf-source-credit a')
     expect(creditLink).not.toBeNull()
     expect(creditLink.getAttribute('href').startsWith(`${config.site.origin}/#`)).toBe(true)
-    expect(decodeURIComponent(creditLink.getAttribute('href'))).toContain(`/item/${object.id}`)
+    expect(decodeURIComponent(creditLink.getAttribute('href'))).toMatch(refHref('item', object.id))
     expect(creditLink.textContent).toBe(creditLink.getAttribute('href'))
 
     // Legacy's citation: the name in quotes, its phrase for the project, the
@@ -367,7 +373,7 @@ describe('website smoke test', () => {
     await vi.waitFor(() => expect(sheet.host.querySelector('.sharinghistory-timeline-link a')).not.toBeNull(), { timeout: 20000 })
     const link = sheet.host.querySelector('.sharinghistory-timeline-link a')
     expect(link.textContent).toBe('Timeline for this item')
-    expect(link.getAttribute('href')).toContain(`#/item/${fez}/timeline`)
+    expect(link.getAttribute('href')).toMatch(refHref('item', fez, '/timeline'))
     sheet.app.unmount()
 
     const { app, host } = await mountSite(config, messages, `#/item/${fez}/timeline?lang=en`)
@@ -493,7 +499,7 @@ describe('website smoke test', () => {
     const results = await mountSite(config, messages, '#/timeline/results?start=Before%201800&end=After%201930&country=prt&lang=en')
     await vi.waitFor(() => expect(results.host.querySelector('.mwnf-standalone-tlr__related a')).not.toBeNull(), { timeout: 20000 })
     const link = [...results.host.querySelectorAll('.mwnf-standalone-tlr__related a')].find((a) => a.textContent === 'Bibliography')
-    expect(decodeURIComponent(link.getAttribute('href'))).toBe('#/bibliography?country=prt&theme=all&lang=en')
+    expect(decodeURIComponent(link.getAttribute('href'))).toBe('#/en/bibliography?country=prt&theme=all')
     results.app.unmount()
 
     const { app, host } = await mountSite(config, messages, '#/bibliography?country=prt&theme=all&lang=en')
@@ -522,7 +528,7 @@ describe('website smoke test', () => {
     const sheet = await mountSite(config, messages, `#/item/${id}?lang=en`)
     await vi.waitFor(() => expect(sheet.host.querySelector('.mwnf-standalone-related__heading')).not.toBeNull(), { timeout: 20000 })
     const link = [...sheet.host.querySelectorAll('a')].find((a) => a.textContent === 'Bibliography')
-    expect(decodeURIComponent(link.getAttribute('href'))).toBe(`#/bibliography?item=${id}&lang=en`)
+    expect(decodeURIComponent(link.getAttribute('href'))).toBe(`#/en/bibliography?item=${id}`)
     sheet.app.unmount()
 
     const itemPage = await mountSite(config, messages, `#/bibliography?item=${id}&lang=en`)
@@ -632,7 +638,7 @@ describe('website smoke test', () => {
     expect(route.props).toEqual({ scope: { site: 'sharinghistory' } })
     const old = config.extraViews.find((r) => r.name === 'database-results')
     expect(old.redirect({ query: { q: 'trade', field: 'name', q2: 'lisbon', field2: 'location', op2: 'or', from: '0', to: '1900', searchlanguage: 'fr', lang: 'en' } }))
-      .toEqual({ name: 'database', query: { q: 'trade', in: 'name', q2: 'lisbon', in2: 'location', op2: 'OR', until: '1900', searchlang: 'fr', lang: 'en' } })
+      .toEqual({ name: 'database', query: { q: 'trade', in: 'name', q2: 'lisbon', in2: 'location', op2: 'OR', to: '1900', searchlang: 'fr', lang: 'en' } })
   })
 
   // Legacy's pc_entrance.php: "Sort by" and its five lists (the countries the
@@ -669,10 +675,47 @@ describe('website smoke test', () => {
     })).toEqual([])
   })
 
+  // ADR 009: 3.x's exhibition and profile addresses redirect to the new
+  // ones, which name each record by its reference.
+  it.each([
+    ['/exhibitions/:id', '', 'exhibition'],
+    ['/exhibitions/:id/introduction', '/introduction', 'exhibition-introduction'],
+    ['/exhibitions/:id/further-reading', '/further-reading', 'exhibition-further-reading'],
+    ['/exhibitions/:id/theme/:themeId', '/theme', 'exhibition-theme'],
+    ['/exhibitions/:id/theme/:themeId/chapter/:chapterId', '/chapter', 'exhibition-chapter'],
+  ])('redirects the old address %s', async (_, rest, name) => {
+    const [collections] = await loadEntities(['collections'])
+    const marker = collections.find((c) => c.purpose === 'exhibitions-root')
+    const children = (parent) => collections.filter((c) => c.parent_id === parent.id)
+    const exhibition = collections.find((c) => c.parent_id === marker.id && children(c).some((t) => children(t).length > 0))
+    const theme = children(exhibition).find((t) => children(t).length > 0)
+    const chapter = children(theme)[0]
+    const ref = (record) => `[a-z0-9-]*-?${record.id.slice(0, 8)}`
+    const [old, now] = rest === '/theme'
+      ? [`/theme/${theme.id}`, `/theme/${ref(theme)}`]
+      : rest === '/chapter'
+        ? [`/theme/${theme.id}/chapter/${chapter.id}`, `/theme/${ref(theme)}/chapter/${ref(chapter)}`]
+        : [rest, rest]
+    const { app, router } = await mountSite(config, messages, `#/exhibitions/${exhibition.id}${old}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/${ref(exhibition)}${now}$`))
+    app.unmount()
+  }, 30000)
+
+  it('redirects the old address /historical-profiles/:recordId', async () => {
+    await loadEntities(['collections'])
+    const fixture = findProfileWithPages()
+    const { app, router } = await mountSite(config, messages, `#/historical-profiles/${fixture.record.id}/${fixture.pages[1].id}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('historical-profile'), { timeout: 20000 })
+    expect(router.currentRoute.value.path)
+      .toMatch(new RegExp(`^/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(0, 8)}/[a-z0-9-]*-?${fixture.pages[1].id.slice(0, 8)}$`))
+    app.unmount()
+  }, 30000)
+
   it('declares the entities every route reads', () => {
     // A view that renders records against `null` is the failure this prevents:
     // the router loads what a route names before the view is created.
-    for (const route of config.extraViews) {
+    for (const route of config.extraViews.filter((r) => !r.redirect)) {
       expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
     }
     expect(config.extraViews.find((r) => r.name === 'item').meta.entities).toContain('items')

@@ -18,7 +18,7 @@ import { POLITICAL, timelineCountryOptions } from '../composables/timeline.js'
 
 const props = defineProps({ page: { type: Number, required: true } })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { byRank, labelOf, md, mdInline, tr } = useData()
 
 const index = computed(() => props.page - 1)
@@ -44,7 +44,7 @@ const profiles = computed(() =>
 const timelines = computed(() =>
   timelineCountryOptions()
     .filter((country) => setting.value.countries.includes(country.value))
-    .map((country) => ({ id: country.value, label: country.label, to: { name: 'timeline-results', query: { country: country.value, theme: POLITICAL, lang: locale.value } } })),
+    .map((country) => ({ id: country.value, label: country.label, to: { name: 'timeline-results', query: { country: country.value, theme: POLITICAL } } })),
 )
 
 // Legacy's export_historical_background_content.php: the title, the text,
@@ -78,7 +78,7 @@ function asWord() {
           <template v-for="(other, i) in others" :key="other.id">
             <template v-if="i"> | </template>
             <!-- eslint-disable-next-line vue/no-v-html -- the record's own Markdown, rendered and escaped by viewer-core -->
-            <RouterLink :to="{ name: 'historical-background-page', params: { page: other.page }, query: { lang: locale } }"><span v-html="other.title"></span></RouterLink>
+            <RouterLink :to="{ name: 'historical-background-page', params: { page: other.page } }"><span v-html="other.title"></span></RouterLink>
           </template>
         </p>
         <div class="sharinghistory-hbp__text">

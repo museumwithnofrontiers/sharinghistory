@@ -13,7 +13,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const tabs = computed(() =>
   [
@@ -28,9 +28,9 @@ const tabs = computed(() =>
   <nav class="sharinghistory-hbb">
     <ul class="sharinghistory-hbb__tabs">
       <li v-for="tab in tabs" :key="tab.key" :class="{ 'sharinghistory-hbb__tab--active': tab.key === props.active }">
-        <RouterLink :to="{ name: tab.name, query: { lang: locale } }">{{ tab.label }}</RouterLink>
+        <RouterLink :to="{ name: tab.name }">{{ tab.label }}</RouterLink>
       </li>
     </ul>
-    <RouterLink class="sharinghistory-hbb__project" :to="{ name: 'about', query: { lang: locale } }">{{ t('sharinghistory.hb.aboutProject') }}</RouterLink>
+    <RouterLink class="sharinghistory-hbb__project" :to="{ name: 'about' }">{{ t('sharinghistory.hb.aboutProject') }}</RouterLink>
   </nav>
 </template>

@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useCollectionTree, useDataPackage } from '@museumwnf/viewer-core'
+import { useCollectionTree, useDataPackage, buildAddress } from '@museumwnf/viewer-core'
 
 // The exhibition tree — exhibitions → themes → chapters — replaces the
 // hand-written parent_id walk this file used to be part of (the
@@ -122,10 +122,9 @@ export const exhibitionList = computed(() => {
 export function minisiteHref(exhibitionId, language, at = null) {
   const base = rawTree.byId.value.get(exhibitionId)?.url?.replace(/#.*$/, '')
   if (!base) return null
-  const query = language ? `?lang=${encodeURIComponent(language)}` : ''
-  if (typeof at === 'string') return `${base}#/${at}${query}`
-  if (at?.theme) return `${base}#/theme/${at.theme}${at.page ? `/${at.page}` : ''}${query}`
-  return `${base}#/${query}`
+  // The language is the address's first segment (ADR 009), by viewer-core's builder.
+  const path = typeof at === 'string' ? `/${at}` : at?.theme ? `/theme/${at.theme}${at.page ? `/${at.page}` : ''}` : '/'
+  return buildAddress({ base, path, lang: language || null })
 }
 
 /**

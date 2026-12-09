@@ -118,7 +118,7 @@ function databaseQuery(params, language) {
     if (row > 1) pairs.push([`op${suffix}`, lower(params.get(`cond${n}`)) === 'or' ? 'OR' : 'AND'])
   }
   const year = (value) => (/^-?\d{1,4}$/.test(String(value ?? '').trim()) ? String(value).trim() : undefined)
-  pairs.push(['since', year(params.get('date_from'))], ['until', year(params.get('date_to'))])
+  pairs.push(['from', year(params.get('date_from'))], ['to', year(params.get('date_to'))])
   pairs.push(['searchlang', languageOf(params.get('searchlanguage'))], ['lang', language])
   return queryString(pairs)
 }
@@ -127,15 +127,15 @@ function databaseQuery(params, language) {
 function exhibitionRoute({ exhibition, theme, chapter }, ids, page) {
   if (chapter && ids.chapters[chapter]) {
     const [e, t, c] = ids.chapters[chapter].split('/')
-    return `/exhibitions/${e}/theme/${t}/chapter/${c}`
+    return `/exhibition/${e}/theme/${t}/chapter/${c}`
   }
   if (theme && ids.themes[theme]) {
     const [e, t] = ids.themes[theme].split('/')
-    return `/exhibitions/${e}/theme/${t}`
+    return `/exhibition/${e}/theme/${t}`
   }
   const id = ids.exhibitions[exhibition]
   if (!id) return null
-  return page ? `/exhibitions/${id}/${page}` : `/exhibitions/${id}`
+  return page ? `/exhibition/${id}/${page}` : `/exhibition/${id}`
 }
 
 /** The route a legacy address (a URL on the legacy host) names, or null. */
@@ -184,8 +184,8 @@ export function legacyRoute(href, ids) {
         ['exhibition', ids.exhibitions[lower(get('exhibition'))]],
         ['theme', theme],
         ['chapter', chapter],
-        ['start', periodOf(get('startPeriod'))],
-        ['end', periodOf(get('endPeriod'))],
+        ['from', periodOf(get('startPeriod'))],
+        ['to', periodOf(get('endPeriod'))],
         ['lang', language],
       ])}`
     }
@@ -193,7 +193,7 @@ export function legacyRoute(href, ids) {
       const profile = ids.profiles[lower(get('country'))]
       if (!profile) return withLanguage('/historical-profiles')
       const page = /^\d+$/.test(get('page') ?? '') && get('page') !== '1' ? get('page') : undefined
-      return `/historical-profiles/${profile}${queryString([['page', page], ['lang', language]])}`
+      return `/historical-profile/${profile}${queryString([['page', page], ['lang', language]])}`
     }
     case '/historical_background_pages.php': {
       const page = /^\d+$/.test(get('page') ?? '') ? Number(get('page')) : 1
@@ -323,8 +323,8 @@ export function databaseQueryFromOld(query = {}) {
     next[`in${suffix}`] = FIELDS.includes(value(`field${n}`)) || value(`field${n}`) === 'other' ? value(`field${n}`) : 'keyword'
     if (row > 1) next[`op${suffix}`] = value(`op${n}`).toUpperCase() === 'OR' ? 'OR' : 'AND'
   }
-  if (value('from') && !OLD_YEAR_ENDS.has(value('from'))) next.since = value('from')
-  if (value('to') && !OLD_YEAR_ENDS.has(value('to'))) next.until = value('to')
+  if (value('from') && !OLD_YEAR_ENDS.has(value('from'))) next.from = value('from')
+  if (value('to') && !OLD_YEAR_ENDS.has(value('to'))) next.to = value('to')
   if (value('searchlanguage')) next.searchlang = value('searchlanguage')
   if (value('lang')) next.lang = value('lang')
   return next

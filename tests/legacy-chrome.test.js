@@ -9,6 +9,11 @@ import config from '../src/dataset.config.js'
 import { ABOUT_PICTURES } from '../src/composables/aboutPictures.js'
 import { internationalSponsors, localSponsors } from '../src/composables/sponsors.js'
 
+// ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
+// reference, `<slug>-<short id>`.
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+
 // The entries the footer, the cooperation band, the About, Team and Sponsors
 // pages read (inventory-app#2233 T2, T5). Their texts come from legacy
 // through inventory-app's site-i18n, into locales/en.json. The stand-ins
@@ -75,8 +80,8 @@ describe('legacy chrome', () => {
         await vi.waitFor(() => expect(host.querySelector('.sh-band')).not.toBeNull(), { timeout: 15000 })
         const hrefs = [...host.querySelectorAll('.sh-band a')].map((a) => a.getAttribute('href'))
         expect(hrefs).toEqual(expect.arrayContaining([
-          'https://www.museumwnf.org/league-of-arab-states/', '#/partners', 'http://www.sharjahmuseums.ae/?lang=en-us',
-          'http://www.yasar.edu.tr/en/', '#/sponsors', 'https://www.museumwnf.org/about/support',
+          'https://www.museumwnf.org/league-of-arab-states/', '#/en/partners', 'http://www.sharjahmuseums.ae/?lang=en-us',
+          'http://www.yasar.edu.tr/en/', '#/en/sponsors', 'https://www.museumwnf.org/about/support',
         ]))
         expect(host.querySelectorAll('.sh-band .mwnf-footer__social-link'), hash).toHaveLength(hash === '#/' ? mwnfSocialLinks.length : 0)
       } else {
@@ -101,7 +106,7 @@ describe('legacy chrome', () => {
 
     // The strip offers the pages that exist, in legacy's order.
     expect([...host.querySelectorAll('.sh-about-tabs__pages a')].map((a) => a.getAttribute('href')))
-      .toEqual(['#/about', '#/about/chronology', '#/about/team'])
+      .toEqual(['#/en/about', '#/en/about/chronology', '#/en/about/team'])
     expect(host.querySelector('.mwnf-standalone-banner').textContent.trim()).toBe(ownTexts['sharinghistory.about.bannerTitle'])
     app.unmount()
   }, 60000)
@@ -127,7 +132,7 @@ describe('legacy chrome', () => {
     await vi.waitFor(() => expect(host.querySelectorAll('.sh-team__country-toggle')).toHaveLength(LOCAL_TEAMS.length))
     expect(host.querySelector('.sh-team__country .sh-team__people')).toBeNull()
 
-    expect(host.querySelector('.sh-about-tabs .active a').getAttribute('href')).toBe('#/about/team')
+    expect(host.querySelector('.sh-about-tabs .active a').getAttribute('href')).toBe('#/en/about/team')
     app.unmount()
   }, 60000)
 
@@ -145,7 +150,7 @@ describe('legacy chrome', () => {
       const href = rows[index].querySelector('.sh-sponsors__logo a')?.getAttribute('href')
       if (sponsor.partner) {
         expect(byKey.has(sponsor.partner), sponsor.partner).toBe(true)
-        expect(href).toBe(`#/partner/${byKey.get(sponsor.partner).id}`)
+        expect(href).toMatch(refHref('partner', byKey.get(sponsor.partner).id))
       } else {
         expect(href).toBe(sponsor.href)
       }

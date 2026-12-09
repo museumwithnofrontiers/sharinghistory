@@ -58,7 +58,7 @@ function openProfile(value) {
 }
 function openTimeline(value) {
   if (value === 'none') return
-  const href = router.resolve({ name: 'timeline-results', query: { country: value, theme: POLITICAL, start: 'Before 1800', end: 'After 1930', lang: locale.value } }).href
+  const href = router.resolve({ name: 'timeline-results', query: { country: value, theme: POLITICAL, from: 'Before 1800', to: 'After 1930' } }).href
   window.open(href, '_blank')
 }
 function showMaps(value) {

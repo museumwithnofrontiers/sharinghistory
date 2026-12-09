@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { useI18n, resolveQueryRef } from '@museumwnf/viewer-core'
 import { StandaloneTimelineResults } from '@museumwnf/viewer-layout/standalone'
 import TimelinePictures from '../components/TimelinePictures.vue'
 import { bibliographyLink, hasBibliography } from '../composables/bibliography.js'
@@ -9,8 +9,7 @@ import { DECADES } from '../composables/catalogue.js'
 import { useData } from '../composables/data.js'
 import { historicalProfileCountries, historicalProfileNodeRoute } from '../composables/history.js'
 import {
-  ALL, POLITICAL, eventRow, periodRunsForward, searchLine, timelineCountryOptions, timelineSearch, timelineThemeOptions, wordFile,
-} from '../composables/timeline.js'
+  ALL, POLITICAL, eventRow, periodRunsForward, searchLine, timelineCountryOptions, timelineSearch, timelineThemeOptions, wordFile, periodToAddress } from '../composables/timeline.js'
 
 // The Timeline results as legacy's hcr_result.php, the standalone family's
 // (viewer-layout's `StandaloneTimelineResults`): the band with the search in
@@ -30,10 +29,11 @@ const { t } = useI18n()
 const { labelOf } = useData()
 
 const query = computed(() => ({
-  start: route.query.start ?? 'none',
-  end: route.query.end ?? 'none',
+  start: route.query.from ?? 'none',
+  end: route.query.to ?? 'none',
   country: route.query.country ?? 'none',
-  theme: route.query.theme ?? 'none',
+  // A theme is named by its short id in the address (ADR 009).
+  theme: resolveQueryRef('theme', route.query.theme) ?? 'none',
 }))
 const political = computed(() => query.value.theme === POLITICAL)
 const searched = computed(() => ({
@@ -100,7 +100,7 @@ function change({ key, value }) {
 }
 function open(next) {
   const kept = Object.fromEntries(Object.entries(next).filter(([, value]) => value && value !== 'none'))
-  router.push({ name: 'timeline-results', query: { ...kept, lang: route.query.lang } })
+  router.push({ name: 'timeline-results', query: periodToAddress(kept) })
 }
 function navigate(to) {
   router.push({ name: 'timeline-results', query: { ...route.query, page: String(to) } })
@@ -116,13 +116,13 @@ const profile = computed(() => {
 const bibliography = computed(() =>
   country.value ? { country: country.value, theme: query.value.theme === 'none' ? ALL : query.value.theme } : null,
 )
-const period = computed(() => ({ start: route.query.start, end: route.query.end }))
+const period = computed(() => ({ from: route.query.from, to: route.query.to }))
 const related = computed(() => ({
   heading: t('sharinghistory.tlr.related'),
   links: [
     political.value
-      ? { label: t('sharinghistory.tlr.addThematic'), to: { name: 'timeline-results', query: { ...period.value, country: route.query.country, lang: route.query.lang } } }
-      : { label: t('sharinghistory.tlr.switchPolitical'), to: { name: 'timeline-results', query: { ...period.value, country: route.query.country, theme: POLITICAL, lang: route.query.lang } } },
+      ? { label: t('sharinghistory.tlr.addThematic'), to: { name: 'timeline-results', query: { ...period.value, country: route.query.country } } }
+      : { label: t('sharinghistory.tlr.switchPolitical'), to: { name: 'timeline-results', query: { ...period.value, country: route.query.country, theme: POLITICAL } } },
     {
       label: t('sharinghistory.tlr.gallery'),
       title: t('sharinghistory.tlr.galleryTooltip'),
@@ -130,10 +130,10 @@ const related = computed(() => ({
       to: { name: 'timeline-gallery', query: { ...route.query, page: undefined } },
     },
     ...(bibliography.value && hasBibliography(bibliography.value)
-      ? [{ label: t('sharinghistory.bib.title'), to: bibliographyLink(bibliography.value, route.query.lang) }]
+      ? [{ label: t('sharinghistory.bib.title'), to: bibliographyLink(bibliography.value) }]
       : []),
     ...(profile.value ? [{ label: `${t('sharinghistory.tlr.historicalProfile')} ${labelOf('countries', country.value)}`, to: profile.value }] : []),
-    { label: t('sharinghistory.tlr.aboutHb'), target: '_blank', to: { name: 'historical-background', query: { lang: route.query.lang } } },
+    { label: t('sharinghistory.tlr.aboutHb'), target: '_blank', to: { name: 'historical-background' } },
   ],
 }))
 
@@ -147,7 +147,7 @@ const download = computed(() => ({
 }))
 const back = computed(() => [
   { label: t('sharinghistory.pcr.back'), history: true },
-  { label: t('sharinghistory.tlr.startPage'), to: { name: 'timeline', query: { lang: route.query.lang } } },
+  { label: t('sharinghistory.tlr.startPage'), to: { name: 'timeline' } },
 ])
 const heads = computed(() => ({
   date: t('sharinghistory.tlr.date'),

@@ -12,13 +12,13 @@ import { useData } from '../composables/data.js'
 // legacy's own (sharinghistory.hb.*).
 
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { mdInline, tr } = useData()
 
 const topics = computed(() =>
   historicalTopics.value.map((topic) => ({ id: topic.id, title: mdInline(tr('collections', topic.id)?.title ?? '') })),
 )
-const href = (topic) => router.resolve({ name: 'historical-background-topic', params: { id: topic.id }, query: { lang: locale.value } }).href
+const href = (topic) => router.resolve({ name: 'historical-background-topic', params: { id: topic.id } }).href
 function open(topic) {
   window.open(href(topic), 'HistoricalBackground', 'scrollbars=auto, resizable=1, width=720, height=530')?.focus()
 }
