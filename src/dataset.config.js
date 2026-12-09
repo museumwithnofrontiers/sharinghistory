@@ -57,6 +57,8 @@ export default {
   // Collection here, and the legacy site never had a "collections" index.
   features: {
     entities: [],
+    // "Add to My Collection" under the item sheet's pictures (inventory-app #2427).
+    myCollection: true,
   },
 
   languages,
