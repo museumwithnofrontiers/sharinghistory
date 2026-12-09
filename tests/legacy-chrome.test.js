@@ -12,7 +12,7 @@ import { internationalSponsors, localSponsors } from '../src/composables/sponsor
 // ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
 // reference, `<slug>-<short id>`.
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(-8)}${escape(rest)}$`)
 
 // The entries the footer, the cooperation band, the About, Team and Sponsors
 // pages read (inventory-app#2233 T2, T5). Their texts come from legacy

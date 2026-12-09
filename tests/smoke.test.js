@@ -24,7 +24,7 @@ const messages = mergeMessages(sharedTexts, { en: ownTexts })
 // ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
 // reference, `<slug>-<short id>`.
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(-8)}${escape(rest)}$`)
 
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
@@ -111,7 +111,7 @@ describe('website smoke test', () => {
       decodeURIComponent(a.getAttribute('href').split('/').pop().split('?')[0]),
     )
     expect(rowIds.length).toBeGreaterThan(0)
-    const scopedShort = new Set([...scopedIds].map((id) => id.slice(0, 8)))
+    const scopedShort = new Set([...scopedIds].map((id) => id.slice(-8)))
     for (const id of rowIds) expect(scopedShort.has(id.slice(-8))).toBe(true)
     expect(host.querySelector('.sharinghistory-pcr__navigation').textContent).toBe('Navigation by Theme')
     app.unmount()
@@ -276,10 +276,10 @@ describe('website smoke test', () => {
 
     // The redirect (`router.replace`) lands on the record's own first page.
     await vi.waitFor(
-      () => expect(decodeURIComponent(window.location.hash)).toContain(`-${fixture.pages[0].id.slice(0, 8)}`),
+      () => expect(decodeURIComponent(window.location.hash)).toContain(`-${fixture.pages[0].id.slice(-8)}`),
       { timeout: 20000 },
     )
-    expect(decodeURIComponent(window.location.hash)).toMatch(new RegExp(`#/en/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(0, 8)}/`))
+    expect(decodeURIComponent(window.location.hash)).toMatch(new RegExp(`#/en/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(-8)}/`))
     expect(host.querySelector('.sh-hp__country')).not.toBeNull()
     expect(host.querySelector('.sh-hp__pages').textContent).toContain(`${messages.en['sharinghistory.hp.page']} 1 ${messages.en['sharinghistory.hp.of']} ${fixture.pages.length}`)
     expect(host.querySelector('.sh-hp__pages a')).not.toBeNull()
@@ -690,7 +690,7 @@ describe('website smoke test', () => {
     const exhibition = collections.find((c) => c.parent_id === marker.id && children(c).some((t) => children(t).length > 0))
     const theme = children(exhibition).find((t) => children(t).length > 0)
     const chapter = children(theme)[0]
-    const ref = (record) => `[a-z0-9-]*-?${record.id.slice(0, 8)}`
+    const ref = (record) => `[a-z0-9-]*-?${record.id.slice(-8)}`
     const [old, now] = rest === '/theme'
       ? [`/theme/${theme.id}`, `/theme/${ref(theme)}`]
       : rest === '/chapter'
@@ -708,7 +708,7 @@ describe('website smoke test', () => {
     const { app, router } = await mountSite(config, messages, `#/historical-profiles/${fixture.record.id}/${fixture.pages[1].id}`)
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('historical-profile'), { timeout: 20000 })
     expect(router.currentRoute.value.path)
-      .toMatch(new RegExp(`^/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(0, 8)}/[a-z0-9-]*-?${fixture.pages[1].id.slice(0, 8)}$`))
+      .toMatch(new RegExp(`^/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(-8)}/[a-z0-9-]*-?${fixture.pages[1].id.slice(-8)}$`))
     app.unmount()
   }, 30000)
 
