@@ -281,7 +281,7 @@ describe('website smoke test', () => {
     )
     expect(decodeURIComponent(window.location.hash)).toMatch(new RegExp(`#/en/historical-profile/[a-z0-9-]*-?${fixture.record.id.slice(-8)}/`))
     expect(host.querySelector('.sh-hp__country')).not.toBeNull()
-    expect(host.querySelector('.sh-hp__pages').textContent).toContain(`${messages.en['sharinghistory.hp.page']} 1 ${messages.en['sharinghistory.hp.of']} ${fixture.pages.length}`)
+    expect(host.querySelector('.sh-hp__pages').textContent).toContain(`${messages.en['sharinghistory.hp.page']}\u00a01\u00a0${messages.en['sharinghistory.hp.of']}\u00a0${fixture.pages.length}`)
     expect(host.querySelector('.sh-hp__pages a')).not.toBeNull()
 
     // The page's own title, read through the tree's entity (a wrong entity
