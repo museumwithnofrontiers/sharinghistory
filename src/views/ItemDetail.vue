@@ -1,6 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { OnDisplayIn, PartnerPanel, RelatedMedia, SpecialFeatures } from '@museumwnf/viewer-layout/content'
 import { StandaloneItemSheet } from '@museumwnf/viewer-layout/standalone'
 import { bibliographyLink, hasBibliography } from '../composables/bibliography.js'
@@ -123,7 +123,7 @@ const thgGalleryGroups = (record) => [{
 
     <template #sidebar="{ record, language, dir }">
       <p v-if="hasEvents(record.country_id)" class="sharinghistory-timeline-link">
-        <a :href="timelineHref(record)" :title="$t('sharinghistory.hcr.linkTooltip')" @click.prevent="openTimeline(record)">{{ $t('sharinghistory.hcr.link') }}</a>
+        <a :href="siteLink(timelineHref(record))" :title="$t('sharinghistory.hcr.linkTooltip')" @click.prevent="openTimeline(record)">{{ $t('sharinghistory.hcr.link') }}</a>
       </p>
       <p v-if="hasBibliography({ item: record.id }, record.languages)" class="sharinghistory-timeline-link">
         <RouterLink :to="bibliographyLink({ item: record.id })">{{ $t('sharinghistory.bib.title') }}</RouterLink>

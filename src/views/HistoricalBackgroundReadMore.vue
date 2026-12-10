@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import HistoricalBackgroundBand from '../components/HistoricalBackgroundBand.vue'
 import { historicalTopics } from '../composables/history.js'
 import { useData } from '../composables/data.js'
@@ -32,7 +32,7 @@ function open(topic) {
       <div class="sharinghistory-hbr__topics">
         <p v-for="topic in topics" :key="topic.id">
           <!-- eslint-disable-next-line vue/no-v-html -- the record's own Markdown, rendered and escaped by viewer-core -->
-          » <a :href="href(topic)" @click.prevent="open(topic)"><span v-html="topic.title"></span></a>
+          » <a :href="siteLink(href(topic))" @click.prevent="open(topic)"><span v-html="topic.title"></span></a>
         </p>
       </div>
     </div>

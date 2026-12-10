@@ -5,7 +5,7 @@
 // inventory-app's site-i18n. Legacy's "Download as Word" is not carried
 // over: it was a document the PHP site generated on request.
 import { computed } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import AboutTabs from '../components/AboutTabs.vue'
 import { ABOUT_PICTURES } from '../composables/aboutPictures.js'
 import { useData } from '../composables/data.js'
@@ -50,7 +50,7 @@ const pictures = computed(() => {
         </div>
         <div class="mwnf-prose" v-html="md(t('sharinghistory.about.body'))" />
         <p><b>{{ t('sharinghistory.about.relatedContent') }}</b></p>
-        <p><img :src="arrow" alt="" /><a :href="speech" target="_blank" rel="noopener">{{ t('sharinghistory.about.relatedSpeech') }}</a></p>
+        <p><img :src="arrow" alt="" /><a :href="siteLink(speech)" target="_blank" rel="noopener">{{ t('sharinghistory.about.relatedSpeech') }}</a></p>
         <p><img :src="arrow" alt="" /><span v-html="mdInline(t('sharinghistory.about.relatedVideo'))" /></p>
       </div>
     </div>
