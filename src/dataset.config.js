@@ -4,6 +4,7 @@ import SiteShell from './SiteShell.vue'
 import { OFFERED_LANGUAGES } from './languages.js'
 import { exhibitionTiles, historicalProfileLinks } from './composables/menu.js'
 import { databaseQueryFromOld } from './legacyAddresses.js'
+import { BIBLIOGRAPHY_QUERY_REFS } from './composables/bibliography.js'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/SOURCES.json names where each one
@@ -450,7 +451,7 @@ export default {
       path: '/bibliography',
       name: 'bibliography',
       component: () => import('./views/Bibliography.vue'),
-      meta: meta('bibliography', 'items', 'collections', 'timelines', 'countries', 'languages'),
+      meta: { ...meta('bibliography', 'items', 'collections', 'timelines', 'countries', 'languages'), queryRefs: BIBLIOGRAPHY_QUERY_REFS },
     },
     // 3.x's addresses.
     renamed('/exhibitions/:exhibitionId', 'exhibition'),

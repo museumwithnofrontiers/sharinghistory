@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { languageLabels, useI18n, useRecordLanguage, resolveQueryRef } from '@museumwnf/viewer-core'
 import { RecordLanguages } from '@museumwnf/viewer-layout/content'
 import { StandalonePagination } from '@museumwnf/viewer-layout/standalone'
-import { bibliographyOf, bibliographyTitle } from '../composables/bibliography.js'
+import { BIBLIOGRAPHY_QUERY_REFS, bibliographyOf, bibliographyTitle } from '../composables/bibliography.js'
 import { useData } from '../composables/data.js'
 
 // The bibliography as legacy's bibliography.php: the band (Bibliography),
@@ -23,8 +23,8 @@ const { t } = useI18n()
 const { itemById, loadTranslations, mdInline } = useData()
 
 const query = computed(() => ({
-  item: route.query.item,
-  profile: route.query.profile,
+  item: resolveQueryRef('item', route.query.item, BIBLIOGRAPHY_QUERY_REFS.item),
+  profile: resolveQueryRef('profile', route.query.profile, BIBLIOGRAPHY_QUERY_REFS.profile),
   country: route.query.country,
   theme: resolveQueryRef('theme', route.query.theme),
 }))

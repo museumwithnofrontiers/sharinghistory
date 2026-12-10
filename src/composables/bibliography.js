@@ -1,3 +1,4 @@
+import { queryValue } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
 import { ALL, POLITICAL } from './timeline.js'
 
@@ -107,7 +108,14 @@ export function bibliographyTitle(query, t) {
   return `${theme} | ${country}`
 }
 
-/** The page's address for a query; the language is the address's own (ADR 009). */
+/**
+ * The filters of the page that name a record, and the entities they name:
+ * the address writes them by short id (ADR 009), the page reads them back
+ * (BIBLIOGRAPHY_QUERY_REFS on the route, resolveQueryRef in the view).
+ */
+export const BIBLIOGRAPHY_QUERY_REFS = Object.freeze({ item: ['items'], profile: ['collections'] })
+
+/** The page's address for a query; the language is the address's own, a record its short id (ADR 009). */
 export function bibliographyLink(query) {
-  return { name: 'bibliography', query: { ...query } }
+  return { name: 'bibliography', query: Object.fromEntries(Object.entries(query).map(([key, value]) => [key, queryValue(value)])) }
 }
