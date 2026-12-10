@@ -23,7 +23,7 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { byRank, itemById, labelOf, md, mdInline, tr } = useData()
 
 const record = computed(() => historicalProfilesTree.byId.value.get(props.recordId) ?? null)
@@ -40,7 +40,6 @@ watchEffect(() => {
   router.replace({
     name: 'historical-profile',
     params: { recordId: props.recordId, pageId: pages.value[index].id },
-    query: { lang: route.query.lang },
   })
 })
 
@@ -48,12 +47,12 @@ const index = computed(() => pages.value.findIndex((page) => page.id === props.p
 const page = computed(() => pages.value[index.value] ?? null)
 const pageText = computed(() => (page.value ? tr('collections', page.value.id) : {}))
 const country = computed(() => (record.value?.country_id ? labelOf('countries', record.value.country_id) : ''))
-const pageRoute = (at) => ({ name: 'historical-profile', params: { recordId: props.recordId, pageId: pages.value[at].id }, query: { lang: locale.value } })
+const pageRoute = (at) => ({ name: 'historical-profile', params: { recordId: props.recordId, pageId: pages.value[at].id } })
 
 // Every profile's country by its name, as legacy's #hbCnList.
 const countries = computed(() =>
   historicalProfileCountries.value
-    .map((profile) => ({ id: profile.id, country: profile.country_id, label: labelOf('countries', profile.country_id), to: { ...historicalProfileNodeRoute(profile), query: { lang: locale.value } } }))
+    .map((profile) => ({ id: profile.id, country: profile.country_id, label: labelOf('countries', profile.country_id), to: { ...historicalProfileNodeRoute(profile) } }))
     .sort((a, b) => byRank('countries')(a.country, b.country)),
 )
 
@@ -80,9 +79,9 @@ const picture = computed(() => pictures.value[shown.value] ?? null)
 const bibliography = computed(() => ({ profile: props.recordId }))
 const politicalTimeline = computed(() => ({
   name: 'timeline-results',
-  query: { start: 'Before 1800', end: 'After 1930', country: record.value?.country_id, theme: POLITICAL, lang: locale.value },
+  query: { from: 'Before 1800', to: 'After 1930', country: record.value?.country_id, theme: POLITICAL },
 }))
-const maps = computed(() => ({ name: 'historical-background-insight', query: { mapcountry: record.value?.country_id, lang: locale.value } }))
+const maps = computed(() => ({ name: 'historical-background-insight', query: { mapcountry: record.value?.country_id } }))
 
 function print() {
   window.print()
@@ -160,7 +159,7 @@ function asWord() {
         <p class="mwnf-standalone-related__heading"><strong>{{ t('sharinghistory.item.relatedContent') }}</strong></p>
         <p><router-link to="/historical-background">{{ t('sharinghistory.hb.title') }}</router-link></p>
         <p v-if="record.country_id"><router-link :to="politicalTimeline">{{ t('sharinghistory.related.politicalContextTimeline') }} {{ country }}</router-link></p>
-        <p v-if="hasBibliography(bibliography)"><router-link :to="bibliographyLink(bibliography, locale)">{{ t('sharinghistory.bib.title') }}</router-link></p>
+        <p v-if="hasBibliography(bibliography)"><router-link :to="bibliographyLink(bibliography)">{{ t('sharinghistory.bib.title') }}</router-link></p>
         <p v-if="record.images?.length"><router-link :to="maps">{{ t('sharinghistory.hbi.viewMaps') }}</router-link></p>
         <div class="mwnf-standalone-related__download">
           <p class="mwnf-standalone-related__download-heading">{{ t('sharinghistory.item.download') }}</p>

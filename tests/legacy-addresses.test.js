@@ -98,8 +98,8 @@ describe('old addresses', () => {
 
   it('opens the historical background and the profiles', () => {
     const profile = legacyIds.profiles.pt
-    expect(route('/hb_result.php?country=pt')).toBe(`/historical-profiles/${profile}`)
-    expect(route('/hb_result.php?country=pt&page=3&pageT=N')).toBe(`/historical-profiles/${profile}?page=3`)
+    expect(route('/hb_result.php?country=pt')).toBe(`/historical-profile/${profile}`)
+    expect(route('/hb_result.php?country=pt&page=3&pageT=N')).toBe(`/historical-profile/${profile}?page=3`)
     expect(route(`/bibliography.php?hbid=${b64(2)}`)).toBe(`/bibliography?profile=${legacyIds.hb['2']}`)
     // No parameter: the whole bibliography (pass 10, R2).
     expect(route('/bibliography.php')).toBe('/bibliography')
@@ -111,18 +111,18 @@ describe('old addresses', () => {
   })
 
   it('opens an exhibition page at the exhibition, which leads to its website', () => {
-    expect(route('/exhibitions/AWE/exh_items.php?eId=1')).toBe(`/exhibitions/${exhibition1}`)
-    expect(route('/exhibitions/AWE/exh_introduction.php?eId=1')).toBe(`/exhibitions/${exhibition1}/introduction`)
-    expect(route('/exhibitions/AWE/theme_items.php?tId=1')).toBe(`/exhibitions/${themeExhibition}/theme/${theme1}`)
+    expect(route('/exhibitions/AWE/exh_items.php?eId=1')).toBe(`/exhibition/${exhibition1}`)
+    expect(route('/exhibitions/AWE/exh_introduction.php?eId=1')).toBe(`/exhibition/${exhibition1}/introduction`)
+    expect(route('/exhibitions/AWE/theme_items.php?tId=1')).toBe(`/exhibition/${themeExhibition}/theme/${theme1}`)
     expect(route('/exhibitions/AWE/subtheme_items.php?tId=2&sId=1'))
-      .toBe(`/exhibitions/${themeExhibition}/theme/${chapterTheme}/chapter/${chapter1}`)
-    expect(route(`/exhibitions/AWE/bibliography.php?theme=${b64('1')}&pageT=N`)).toBe(`/exhibitions/${exhibition1}/further-reading`)
-    expect(route('/exhibition.php?tid=1&')).toBe(`/exhibitions/${themeExhibition}/theme/${theme1}`)
+      .toBe(`/exhibition/${themeExhibition}/theme/${chapterTheme}/chapter/${chapter1}`)
+    expect(route(`/exhibitions/AWE/bibliography.php?theme=${b64('1')}&pageT=N`)).toBe(`/exhibition/${exhibition1}/further-reading`)
+    expect(route('/exhibition.php?tid=1&')).toBe(`/exhibition/${themeExhibition}/theme/${theme1}`)
   })
 
   it('turns an old database search into the global search keys', () => {
     expect(route('/database_results.php?keyword1=vase&field1=name&keyword2=lisbon&field2=location&cond2=OR&keyword3=&field3=keyword&date_from=1800&date_to=1900&searchlanguage=fr'))
-      .toBe('/database?q=vase&in=name&q2=lisbon&in2=location&op2=OR&since=1800&until=1900&searchlang=fr')
+      .toBe('/database?q=vase&in=name&q2=lisbon&in2=location&op2=OR&from=1800&to=1900&searchlang=fr')
     expect(route('/database_results.php?keyword1=&keyword2=tile&field2=bogus')).toBe('/database?q=tile&in=keyword')
   })
 

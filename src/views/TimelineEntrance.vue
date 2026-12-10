@@ -11,7 +11,7 @@ import { ALL, POLITICAL, periodRunsForward, timelineCountryOptions, timelineThem
 // which opens the results, and legacy's checks before it. Every word is
 // legacy's own (sharinghistory.tle.*).
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 
 const countries = computed(() => timelineCountryOptions())
@@ -29,8 +29,9 @@ function go(form, key, query) {
     window.alert(t('sharinghistory.tle.alertPeriod'))
     return
   }
-  const period = Object.fromEntries(['start', 'end'].filter((k) => form[k] !== 'none').map((k) => [k, form[k]]))
-  router.push({ name: 'timeline-results', query: { ...query, ...period, lang: locale.value } })
+  // `from`/`to` in the address (ADR 009).
+  const period = Object.fromEntries([['from', 'start'], ['to', 'end']].filter(([, k]) => form[k] !== 'none').map(([name, k]) => [name, form[k]]))
+  router.push({ name: 'timeline-results', query: { ...query, ...period } })
 }
 </script>
 

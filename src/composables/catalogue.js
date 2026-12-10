@@ -178,13 +178,13 @@ export function resultTile(item, { tr, renderInline }) {
 
 export const permanentCollectionResultsSpec = {
   entity: 'items',
-  keys: ['country', 'exhibition', 'theme', 'chapter', 'partner', 'start', 'end'],
+  keys: ['country', 'exhibition', 'theme', 'chapter', 'partner', 'from', 'to'],
   facets: FACETS,
   facetScope: 'all',
   scope: (item, filters) => {
     if (!inScope(item)) return false
     if (filters.partner && item.partner_id !== filters.partner) return false
-    if (!inPeriod(item, filters.start, filters.end)) return false
+    if (!inPeriod(item, filters.from, filters.to)) return false
     const scopeId = filters.chapter || filters.theme || filters.exhibition
     return !scopeId || scopedItemIds(scopeId).has(item.id)
   },

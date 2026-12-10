@@ -107,7 +107,7 @@ export function bibliographyTitle(query, t) {
   return `${theme} | ${country}`
 }
 
-/** The page's address for a query. */
-export function bibliographyLink(query, lang) {
-  return { name: 'bibliography', query: { ...query, lang } }
+/** The page's address for a query; the language is the address's own (ADR 009). */
+export function bibliographyLink(query) {
+  return { name: 'bibliography', query: { ...query } }
 }

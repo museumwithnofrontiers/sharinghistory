@@ -1,6 +1,5 @@
 <script setup>
 import { watch } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnerPage } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
 import { partnerItemsLink, partnerProfileView } from '../composables/partner.js'
@@ -13,7 +12,6 @@ import { partnerItemsLink, partnerProfileView } from '../composables/partner.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 
-const { locale } = useI18n()
 const { loadTranslations, partnerById, translations } = useData()
 
 // Legacy's band offered the languages whose text has a description
@@ -28,8 +26,8 @@ const described = (record, code) => Boolean(translations('partners', code)?.[rec
 
 const back = () => [
   { label: 'sharinghistory.pcr.back', history: true },
-  { label: 'sharinghistory.pp.allPartners', to: { name: 'partners', query: { lang: locale.value } } },
-  { label: 'sharinghistory.pl.sponsors', to: { name: 'sponsors', query: { lang: locale.value } } },
+  { label: 'sharinghistory.pp.allPartners', to: { name: 'partners' } },
+  { label: 'sharinghistory.pl.sponsors', to: { name: 'sponsors' } },
 ]
 
 const labels = {

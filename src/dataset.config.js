@@ -1,5 +1,5 @@
 import { languageLabels, mwnfLinks, offeredLanguages, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
-import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
+import { DATABASE_QUERY_REFS, mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import SiteShell from './SiteShell.vue'
 import { OFFERED_LANGUAGES } from './languages.js'
 import { exhibitionTiles, historicalProfileLinks } from './composables/menu.js'
@@ -32,6 +32,18 @@ const languages = offeredLanguages({ declared: OFFERED_LANGUAGES })
 // countries: the menu's Historical Profiles drop-down names each country
 // with a profile, on every page, as legacy's did.
 const meta = sectionMeta(['collections', 'countries'])
+
+// ADR 009: the records a route names (`<slug>-<short id>` in the address; the
+// router hands the view the full UUID), and the entity each is found in. A
+// collection is named by its title.
+const ITEM_REF = { id: 'items' }
+const PARTNER_REF = { id: 'partners' }
+const COLLECTION = { entity: 'collections', name: 'title' }
+const EXHIBITION_REFS = { exhibitionId: COLLECTION, themeId: COLLECTION, chapterId: COLLECTION }
+
+// An address ADR 009 renamed: shared and bookmarked, it redirects, with its
+// parameters and query.
+const renamed = (path, name) => ({ path, redirect: (to) => ({ name, params: to.params, query: to.query, hash: to.hash }) })
 
 export default {
   // The dataset package this website renders. Must match the alias in
@@ -206,7 +218,7 @@ export default {
       name: 'about-chronology-event',
       component: () => import('./views/AboutChronologyEvent.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('about', 'timelines', 'timeline_events', 'collections'),
+      meta: { ...meta('about', 'timelines', 'timeline_events', 'collections'), refs: { id: 'timeline_events' } },
     },
     {
       // Legacy's sponsor_detail.php and sponsor_detail_local.php, reached
@@ -249,7 +261,8 @@ export default {
       name: 'database',
       component: () => import('@museumwnf/viewer-layout/standalone').then((family) => family.StandaloneGlobalDatabaseSearch),
       props: { scope: { site: 'sharinghistory' } },
-      meta: meta('database'),
+      // Its index filters on the full UUIDs.
+      meta: { ...meta('database'), queryRefs: DATABASE_QUERY_REFS },
     },
     {
       // The results page this site had before: its address now opens the
@@ -298,7 +311,7 @@ export default {
       name: 'partner',
       component: () => import('./views/PartnerDetail.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('partners', 'partners', 'items', 'countries'),
+      meta: { ...meta('partners', 'partners', 'items', 'countries'), refs: PARTNER_REF },
     },
     {
       // Legacy's pm_items.php: the partner's objects (`?type=object`) or
@@ -307,7 +320,7 @@ export default {
       name: 'partner-items',
       component: () => import('./views/PartnerItems.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id), type: route.query.type }),
-      meta: meta('partners', 'partners', 'items', 'countries'),
+      meta: { ...meta('partners', 'partners', 'items', 'countries'), refs: PARTNER_REF },
     },
     {
       path: '/exhibitions',
@@ -318,39 +331,39 @@ export default {
     // Each exhibition is a website of its own now (the package names its address, each node's `url`): the
     // addresses this site gave its pages lead there.
     {
-      path: '/exhibitions/:exhibitionId',
+      path: '/exhibition/:exhibitionId',
       name: 'exhibition',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/introduction',
+      path: '/exhibition/:exhibitionId/introduction',
       name: 'exhibition-introduction',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: (route) => ({ exhibitionId: route.params.exhibitionId, page: 'introduction' }),
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/further-reading',
+      path: '/exhibition/:exhibitionId/further-reading',
       name: 'exhibition-further-reading',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: (route) => ({ exhibitionId: route.params.exhibitionId, page: 'further-reading' }),
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/theme/:themeId',
+      path: '/exhibition/:exhibitionId/theme/:themeId',
       name: 'exhibition-theme',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/theme/:themeId/chapter/:chapterId',
+      path: '/exhibition/:exhibitionId/theme/:themeId/chapter/:chapterId',
       name: 'exhibition-chapter',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
       path: '/historical-background',
@@ -386,7 +399,7 @@ export default {
       name: 'historical-background-topic',
       component: () => import('./views/HistoricalBackgroundTopic.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('historical-background', 'collections'), bare: true },
+      meta: { ...meta('historical-background', 'collections'), bare: true, refs: { id: COLLECTION } },
     },
     {
       path: '/historical-profiles',
@@ -401,14 +414,14 @@ export default {
       // HistoricalBackgroundCountry.vue does that canonicalisation, once,
       // rather than the route itself, which cannot read the collection tree
       // to know which page is first.
-      path: '/historical-profiles/:recordId/:pageId?',
+      path: '/historical-profile/:recordId/:pageId?',
       name: 'historical-profile',
       component: () => import('./views/HistoricalBackgroundCountry.vue'),
       props: (route) => ({
         recordId: decodeURIComponent(route.params.recordId),
         pageId: route.params.pageId ? decodeURIComponent(route.params.pageId) : null,
       }),
-      meta: meta('historical-profiles', 'collections', 'items', 'countries'),
+      meta: { ...meta('historical-profiles', 'collections', 'items', 'countries'), refs: { recordId: COLLECTION, pageId: COLLECTION } },
     },
     {
       path: '/item/:id',
@@ -419,7 +432,7 @@ export default {
       // well as the database, but the nav's own generic search over items is
       // Database, so a record opened from any of those still highlights it.
       // Its country's events decide "Timeline for this item".
-      meta: meta('database', 'items', 'partners', 'countries', 'collections', 'timeline_events'),
+      meta: { ...meta('database', 'items', 'partners', 'countries', 'collections', 'timeline_events'), refs: ITEM_REF },
     },
     {
       // Legacy's hcr.php: the item's timeline, in a window of its own (bare),
@@ -428,7 +441,7 @@ export default {
       name: 'item-timeline',
       component: () => import('./views/ItemTimeline.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('timeline', 'items', 'timeline_events', 'countries'), bare: true },
+      meta: { ...meta('timeline', 'items', 'timeline_events', 'countries'), bare: true, refs: ITEM_REF },
     },
     {
       // Legacy's bibliography.php: an item's, a historical profile's or a
@@ -439,6 +452,13 @@ export default {
       component: () => import('./views/Bibliography.vue'),
       meta: meta('bibliography', 'items', 'collections', 'timelines', 'countries', 'languages'),
     },
+    // 3.x's addresses.
+    renamed('/exhibitions/:exhibitionId', 'exhibition'),
+    renamed('/exhibitions/:exhibitionId/introduction', 'exhibition-introduction'),
+    renamed('/exhibitions/:exhibitionId/further-reading', 'exhibition-further-reading'),
+    renamed('/exhibitions/:exhibitionId/theme/:themeId', 'exhibition-theme'),
+    renamed('/exhibitions/:exhibitionId/theme/:themeId/chapter/:chapterId', 'exhibition-chapter'),
+    renamed('/historical-profiles/:recordId/:pageId?', 'historical-profile'),
   ],
 
   // Country profiles were published under /historical-background/:id before

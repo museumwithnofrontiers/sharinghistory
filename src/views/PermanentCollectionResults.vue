@@ -37,9 +37,9 @@ function selection(filters) {
   if (filters.exhibition) parts.push({ text: title(filters.exhibition), bold: true })
   if (filters.theme) parts.push({ text: title(filters.theme), bold: true, italic: true })
   if (filters.chapter) parts.push({ text: title(filters.chapter), italic: true })
-  if (picked(filters.start) || picked(filters.end)) {
-    const from = picked(filters.start) ? filters.start : 'Before 1800'
-    const to = picked(filters.end) ? filters.end : 'After 1930'
+  if (picked(filters.from) || picked(filters.to)) {
+    const from = picked(filters.from) ? filters.from : 'Before 1800'
+    const to = picked(filters.to) ? filters.to : 'After 1930'
     parts.push({ text: `${from} to ${to}`, bold: true })
   }
   return parts
@@ -70,8 +70,8 @@ function choose(apply, filters, key, value) {
   if (key === 'exhibition') Object.assign(next, { exhibition: value, theme: '', chapter: '' })
   else if (key === 'theme') Object.assign(next, { theme: value, chapter: '' })
   else next[key] = value
-  const years = [next.start, next.end].map(Number)
-  if ((key === 'start' || key === 'end') && years.every((year) => Number.isFinite(year)) && years[0] > years[1]) {
+  const years = [next.from, next.to].map(Number)
+  if ((key === 'from' || key === 'to') && years.every((year) => Number.isFinite(year)) && years[0] > years[1]) {
     window.alert(t('sharinghistory.pcr.alertPeriod'))
     return
   }
@@ -82,7 +82,7 @@ const profileRoute = (country) => {
   const record = historicalProfileCountries.value.find((candidate) => candidate.country_id === country)
   return record ? historicalProfileNodeRoute(record) : null
 }
-const timelineLink = (country) => ({ name: 'timeline-results', query: { country, lang: locale.value } })
+const timelineLink = (country) => ({ name: 'timeline-results', query: { country } })
 // A theme's own introduction: legacy opened it in a window; the exhibition
 // is a website of its own now, which opens on it.
 const introduction = (filters) => {
@@ -100,7 +100,7 @@ const introduction = (filters) => {
     <template #before="{ filters, matching }">
       <p class="mwnf-standalone-item__back mwnf-standalone-pcr__back">
         <button type="button" class="mwnf-standalone-item__back-link" @click="$router.back()">{{ t('sharinghistory.pcr.back') }}</button>
-        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'permanent-collection', query: { lang: locale } }">{{ t('sharinghistory.pcr.startPage') }}</RouterLink>
+        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'permanent-collection' }">{{ t('sharinghistory.pcr.startPage') }}</RouterLink>
       </p>
       <div class="sharinghistory-pcr__head">
         <h3 class="mwnf-standalone-pcr__heading">
@@ -145,13 +145,13 @@ const introduction = (filters) => {
         </p>
         <p>
           <span class="mwnf-standalone-pcr__date">
-            <select :value="filters.start || 'none'" @change="choose(apply, filters, 'start', $event.target.value)">
+            <select :value="filters.from || 'none'" @change="choose(apply, filters, 'from', $event.target.value)">
               <option value="none">{{ t('sharinghistory.pc.startDate') }}</option>
               <option v-for="d in DECADES" :key="d" :value="d">{{ d }}</option>
             </select>
           </span>
           <span class="mwnf-standalone-pcr__date">
-            <select :value="filters.end || 'none'" @change="choose(apply, filters, 'end', $event.target.value)">
+            <select :value="filters.to || 'none'" @change="choose(apply, filters, 'to', $event.target.value)">
               <option value="none">{{ t('sharinghistory.pc.endDate') }}</option>
               <option v-for="d in DECADES" :key="d" :value="d">{{ d }}</option>
             </select>

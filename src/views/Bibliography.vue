@@ -1,7 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { languageLabels, useI18n, useRecordLanguage } from '@museumwnf/viewer-core'
+import { languageLabels, useI18n, useRecordLanguage, resolveQueryRef } from '@museumwnf/viewer-core'
 import { RecordLanguages } from '@museumwnf/viewer-layout/content'
 import { StandalonePagination } from '@museumwnf/viewer-layout/standalone'
 import { bibliographyOf, bibliographyTitle } from '../composables/bibliography.js'
@@ -26,7 +26,7 @@ const query = computed(() => ({
   item: route.query.item,
   profile: route.query.profile,
   country: route.query.country,
-  theme: route.query.theme,
+  theme: resolveQueryRef('theme', route.query.theme),
 }))
 
 // An item may carry no English: its lists are in its own translations.

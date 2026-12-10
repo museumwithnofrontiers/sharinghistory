@@ -11,7 +11,7 @@ import { partnerListGroups } from '../composables/partner.js'
 // Associated Museums", which opens the country's associated partners. Every
 // word is legacy's own (sharinghistory.pl.*, its translation table).
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { tr } = useData()
 
 // Legacy printed the partner row's own city ("Roma"), the same in every
@@ -22,7 +22,7 @@ const link = (partner, withCity) => {
   return {
     id: partner.id,
     label: withCity && city ? `${text.name},\u00a0${city}` : text.name,
-    to: { name: 'partner', params: { id: partner.id }, query: { lang: locale.value } },
+    to: { name: 'partner', params: { id: partner.id } },
   }
 }
 const groups = computed(() =>
@@ -35,7 +35,7 @@ const groups = computed(() =>
 
 const back = computed(() => [
   { label: t('sharinghistory.pcr.back'), history: true },
-  { label: t('sharinghistory.pl.sponsors'), to: { name: 'sponsors', query: { lang: locale.value } } },
+  { label: t('sharinghistory.pl.sponsors'), to: { name: 'sponsors' } },
 ])
 </script>
 

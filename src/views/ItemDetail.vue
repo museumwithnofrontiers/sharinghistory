@@ -29,7 +29,7 @@ const { locale } = useI18n()
 // window of its own (ItemTimeline.vue, hcr.php) at legacy's 790 by 600,
 // offered when the item's country has events.
 const router = useRouter()
-const timelineHref = (record) => router.resolve({ name: 'item-timeline', params: { id: record.id }, query: { lang: locale.value } }).href
+const timelineHref = (record) => router.resolve({ name: 'item-timeline', params: { id: record.id } }).href
 function openTimeline(record) {
   window.open(timelineHref(record), 'hcr', 'width=790,height=600,toolbar=0,resizable=0,directories=0,menubar=0,status=0,location=0,scrollbars=0')?.focus()
 }
@@ -126,7 +126,7 @@ const thgGalleryGroups = (record) => [{
         <a :href="timelineHref(record)" :title="$t('sharinghistory.hcr.linkTooltip')" @click.prevent="openTimeline(record)">{{ $t('sharinghistory.hcr.link') }}</a>
       </p>
       <p v-if="hasBibliography({ item: record.id }, record.languages)" class="sharinghistory-timeline-link">
-        <RouterLink :to="bibliographyLink({ item: record.id }, locale)">{{ $t('sharinghistory.bib.title') }}</RouterLink>
+        <RouterLink :to="bibliographyLink({ item: record.id })">{{ $t('sharinghistory.bib.title') }}</RouterLink>
       </p>
       <RelatedMedia :media="record.media ?? []" :language="language" heading="sharinghistory.item.relatedVideos" :dir="dir" />
       <div v-if="onDisplayInGroups(record)[0].links.length || thgGalleryGroups(record)[0].links.length" class="sharinghistory-on-display">

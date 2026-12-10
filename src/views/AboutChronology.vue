@@ -10,7 +10,7 @@ import { activityPlace, activityText, activityYears, chronology, chronologyEvent
 // its page. Every word is legacy's own (sharinghistory.chr.*); the
 // activities are the package's (composables/chronology.js).
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const root = computed(() => chronology.value?.extra ?? {})
 const rows = computed(() =>
@@ -31,7 +31,7 @@ const rows = computed(() =>
       <div v-for="row in rows" :key="row.id" class="sh-chronology__row">
         <p>{{ row.years }}&nbsp;&nbsp;&nbsp;&nbsp;{{ row.place }}</p>
         <p>
-          <RouterLink :to="{ name: 'about-chronology-event', params: { id: row.id }, query: { lang: locale } }">
+          <RouterLink :to="{ name: 'about-chronology-event', params: { id: row.id } }">
             {{ row.name }}<template v-if="row.subtitle"><br>{{ row.subtitle }}</template>
           </RouterLink>
         </p>

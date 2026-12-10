@@ -18,7 +18,7 @@ const props = defineProps({
   type: { type: String, default: 'object' },
 })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { labelOf, partnerById, tr } = useData()
 
 const partner = computed(() => partnerById.value.get(props.id) ?? null)
@@ -37,7 +37,7 @@ const place = computed(() =>
     <template #before>
       <p class="mwnf-standalone-item__back mwnf-standalone-pcr__back">
         <button type="button" class="mwnf-standalone-item__back-link" @click="$router.back()">{{ t('sharinghistory.pcr.back') }}</button>
-        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'partners', query: { lang: locale } }">{{ t('sharinghistory.pp.allPartners') }}</RouterLink>
+        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'partners' }">{{ t('sharinghistory.pp.allPartners') }}</RouterLink>
       </p>
       <div class="mwnf-standalone-pmi__heading">
         <h3 class="mwnf-standalone-pcr__heading">{{ removeEndingPoint(text.name ?? '') }}</h3>
@@ -54,7 +54,7 @@ const place = computed(() =>
 
     <template #aside>
       <div class="mwnf-standalone-pcr__related">
-        <p><RouterLink :to="{ name: 'partner', params: { id }, query: { lang: locale } }">{{ t('sharinghistory.pp.profile') }}</RouterLink></p>
+        <p><RouterLink :to="{ name: 'partner', params: { id } }">{{ t('sharinghistory.pp.profile') }}</RouterLink></p>
       </div>
     </template>
 
