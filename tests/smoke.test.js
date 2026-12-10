@@ -514,12 +514,15 @@ describe('website smoke test', () => {
   }, 60000)
 
   // A historical profile's and an item's bibliography, from their pages; and
-  // legacy's "No data found" for a bibliography without entries.
+  // legacy's "No data found" for a bibliography without entries. The address
+  // names the record by its short id (ADR 009); the full UUID of an old
+  // address is read too, and replaced by it.
   it("renders a profile's and an item's bibliography, and legacy's words for none", async () => {
     const [collections] = await loadEntities(['collections'])
     const profile = collections.find((c) => collectionTexts[c.id]?.extra?.bibliography)
     const profilePage = await mountSite(config, messages, `#/bibliography?profile=${profile.id}&lang=en`)
     await vi.waitFor(() => expect(profilePage.host.querySelector('.sharinghistory-bib__entries p')).not.toBeNull(), { timeout: 20000 })
+    expect(window.location.hash).toBe(`#/en/bibliography?profile=${profile.id.slice(-8)}`)
     expect(profilePage.host.querySelector('.sharinghistory-bib__title').textContent).toBe('Historical Profiles | Austria')
     expect(profilePage.host.querySelectorAll('.sharinghistory-bib__entries p').length).toBe(collectionTexts[profile.id].extra.bibliography.en.length)
     profilePage.app.unmount()
@@ -528,10 +531,10 @@ describe('website smoke test', () => {
     const sheet = await mountSite(config, messages, `#/item/${id}?lang=en`)
     await vi.waitFor(() => expect(sheet.host.querySelector('.mwnf-standalone-related__heading')).not.toBeNull(), { timeout: 20000 })
     const link = [...sheet.host.querySelectorAll('a')].find((a) => a.textContent === 'Bibliography')
-    expect(decodeURIComponent(link.getAttribute('href'))).toBe(`#/en/bibliography?item=${id}`)
+    expect(decodeURIComponent(link.getAttribute('href'))).toBe(`#/en/bibliography?item=${id.slice(-8)}`)
     sheet.app.unmount()
 
-    const itemPage = await mountSite(config, messages, `#/bibliography?item=${id}&lang=en`)
+    const itemPage = await mountSite(config, messages, `#/en/bibliography?item=${id.slice(-8)}`)
     await vi.waitFor(() => expect(itemPage.host.querySelector('.sharinghistory-bib__entries p')).not.toBeNull(), { timeout: 20000 })
     expect(itemPage.host.querySelector('.sharinghistory-bib__title').textContent).toBe('')
     expect(itemPage.host.querySelectorAll('.sharinghistory-bib__entries p').length).toBe(itemTexts[id].structured_bibliography.en.length)
