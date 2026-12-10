@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, ref } from 'vue'
 
 // An event's pictures as legacy's hcr_result.php showed them under its date:
@@ -17,13 +18,13 @@ const shown = computed(() => props.pictures[index.value] ?? props.pictures[0] ??
 
 <template>
   <div v-if="shown" class="sharinghistory-tlp">
-    <a class="sharinghistory-tlp__picture" :href="shown.image" target="_blank" rel="noopener"><img :src="shown.image" alt=""></a>
+    <a class="sharinghistory-tlp__picture" :href="siteLink(shown.image)" target="_blank" rel="noopener"><img :src="shown.image" alt=""></a>
     <p class="sharinghistory-tlp__words">
       {{ shown.caption }}
       <RouterLink v-if="shown.to" class="sharinghistory-tlp__see" :to="shown.to">{{ seeLabel }}</RouterLink>
     </p>
     <p v-if="pictures.length > 1" class="sharinghistory-tlp__numbers">
-      <a v-for="(picture, n) in pictures" :key="n" :href="picture.image" target="_blank" rel="noopener" @mouseover="index = n">{{ n + 1 }}</a>
+      <a v-for="(picture, n) in pictures" :key="n" :href="siteLink(picture.image)" target="_blank" rel="noopener" @mouseover="index = n">{{ n + 1 }}</a>
     </p>
   </div>
 </template>

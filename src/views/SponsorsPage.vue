@@ -5,7 +5,7 @@
 // name, legacy's remarks and its logo, linked where legacy links it.
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { useData } from '../composables/data.js'
 import { internationalSponsors, localSponsors } from '../composables/sponsors.js'
 import backArrow from '../../theme/assets/icons/back_arrow.png'
@@ -59,7 +59,7 @@ const groups = computed(() => (local.value
           <p>
             <a
               v-if="sponsor.href"
-              :href="sponsor.href"
+              :href="siteLink(sponsor.href)"
               :target="sponsor.external ? '_blank' : undefined"
               :rel="sponsor.external ? 'noopener' : undefined"
             ><img :src="sponsor.logo" :alt="sponsor.name" /></a>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { I18nText, useI18n } from '@museumwnf/viewer-core'
+import { I18nText, siteLink, useI18n } from '@museumwnf/viewer-core'
 import HistoricalBackgroundBand from '../components/HistoricalBackgroundBand.vue'
 import { historicalProfileCountries, historicalProfileNodeRoute } from '../composables/history.js'
 import { useData } from '../composables/data.js'
@@ -101,11 +101,11 @@ const selectA = computed(() => `${t('sharinghistory.tle.selectA')} ${t('sharingh
       </div>
       <div v-if="map" class="sharinghistory-hbi__maps">
         <h3>{{ t('sharinghistory.hb.maps') }} | {{ labelOf('countries', mapCountry) }}</h3>
-        <a class="sharinghistory-hbi__map" :href="map.url" target="_blank" rel="noopener"><img :src="map.url" alt=""></a>
-        <p><a :href="map.url" target="_blank" rel="noopener"><img class="sharinghistory-hbi__print" src="../../theme/assets/icons/print_dark.gif" alt="" :title="t('sharinghistory.hbi.downloadMap')"></a></p>
+        <a class="sharinghistory-hbi__map" :href="siteLink(map.url)" target="_blank" rel="noopener"><img :src="map.url" alt=""></a>
+        <p><a :href="siteLink(map.url)" target="_blank" rel="noopener"><img class="sharinghistory-hbi__print" src="../../theme/assets/icons/print_dark.gif" alt="" :title="t('sharinghistory.hbi.downloadMap')"></a></p>
         <p v-if="map.words" class="sharinghistory-hbi__words">{{ map.words }}</p>
         <div v-if="maps.length > 1" class="sharinghistory-hbi__thumbs">
-          <a v-for="(m, i) in maps" :key="m.url" :href="m.url" @mouseover="shown = i"><img :src="m.url" alt=""></a>
+          <a v-for="(m, i) in maps" :key="m.url" :href="siteLink(m.url)" @mouseover="shown = i"><img :src="m.url" alt=""></a>
         </div>
       </div>
     </div>

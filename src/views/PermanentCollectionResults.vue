@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useFacets, useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useFacets, useI18n } from '@museumwnf/viewer-core'
 import { CatalogueResultsView } from '@museumwnf/viewer-layout/views'
 import { StandalonePagination, StandaloneResultsGrid } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
@@ -168,7 +168,7 @@ const introduction = (filters) => {
             <RouterLink :to="timelineLink(filters.country)" :title="t('sharinghistory.pcr.timelineTooltip')">{{ t('sharinghistory.pcr.timeline') }} | {{ labelOf('countries', filters.country) }}</RouterLink>
           </p>
         </template>
-        <p v-else-if="introduction(filters)"><a :href="introduction(filters).href">{{ introduction(filters).label }}</a></p>
+        <p v-else-if="introduction(filters)"><a :href="siteLink(introduction(filters).href)">{{ introduction(filters).label }}</a></p>
       </div>
     </template>
 

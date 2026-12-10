@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '@museumwnf/viewer-layout'
 import { exhibitionList, minisiteHref } from '../composables/exhibitions.js'
 import { useData } from '../composables/data.js'
@@ -70,7 +70,7 @@ onBeforeUnmount(() => window.clearTimeout(hideTimer))
     <ul class="sh-exh__list">
       <li v-for="exhibition in exhibitions" :key="exhibition.id">
         <img :src="picture('icons/arrow.gif')" alt="" />
-        <a :href="exhibition.href" @mouseenter="show(exhibition)" @focus="show(exhibition)" @mouseleave="hide" @blur="hide">{{ exhibition.title }}</a>
+        <a :href="siteLink(exhibition.href)" @mouseenter="show(exhibition)" @focus="show(exhibition)" @mouseleave="hide" @blur="hide">{{ exhibition.title }}</a>
       </li>
     </ul>
   </div>

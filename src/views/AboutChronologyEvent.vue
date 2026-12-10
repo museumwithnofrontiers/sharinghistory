@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import AboutTabs from '../components/AboutTabs.vue'
 import { activityText, activityWhereWhen, chronology, chronologyEvents } from '../composables/chronology.js'
 import { useData } from '../composables/data.js'
@@ -95,7 +95,7 @@ const people = computed(() =>
       <div class="sh-chronology__columns">
         <div class="sh-chronology__picture">
           <template v-if="picture">
-            <a :href="picture.url" target="_blank" rel="noopener"><img :src="picture.url" :alt="picture.alt_text ?? ''"></a>
+            <a :href="siteLink(picture.url)" target="_blank" rel="noopener"><img :src="picture.url" :alt="picture.alt_text ?? ''"></a>
             <p class="sh-chronology__credit">{{ picture.alt_text || '\u00a0' }}</p>
           </template>
         </div>
@@ -107,7 +107,7 @@ const people = computed(() =>
             :class="{ 'sh-chronology__thumbs--packed': tiles }"
             :style="tiles ? { height: `${tiles.height}px` } : null"
           >
-            <a v-for="(p, i) in pictures" :key="p.url" :href="p.url" target="_blank" rel="noopener" :style="tileStyle(i)" @mouseover="shown = i"><img :src="p.url" :alt="p.alt_text ?? ''" @load="packThumbs"></a>
+            <a v-for="(p, i) in pictures" :key="p.url" :href="siteLink(p.url)" target="_blank" rel="noopener" :style="tileStyle(i)" @mouseover="shown = i"><img :src="p.url" :alt="p.alt_text ?? ''" @load="packThumbs"></a>
           </div>
           <p><b>{{ text.name }}<template v-if="text.subtitle"><br>{{ text.subtitle }}</template></b><br>{{ whereWhen }}</p>
           <!-- eslint-disable vue/no-v-html -- the package's own Markdown, rendered and escaped by viewer-core -->

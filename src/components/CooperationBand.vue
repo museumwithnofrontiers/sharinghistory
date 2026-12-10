@@ -7,7 +7,7 @@
 // the band is wider, its thirds are 4, 3 and 5 twelfths, and the social
 // icons sit in it rather than in the footer.
 import { useRouter } from 'vue-router'
-import { mdInline, useI18n } from '@museumwnf/viewer-core'
+import { mdInline, siteLink, useI18n } from '@museumwnf/viewer-core'
 import { SocialLinks, mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import leagueOfArabStates from '../../theme/assets/logos/headerCoop.png'
 import sharjah from '../../theme/assets/sponsors/Economy_Travelling_Sharjah.png'
@@ -32,7 +32,7 @@ const partnersHref = router.resolve({ name: 'partners' }).href
         <a class="sh-band__logo" href="https://www.museumwnf.org/league-of-arab-states/" :title="t('sharinghistory.band.leagueOfArabStates')">
           <img :src="leagueOfArabStates" :alt="t('sharinghistory.band.leagueOfArabStates')" />
         </a>
-        <a class="sh-band__logo" :href="partnersHref" :title="t('sharinghistory.band.partnersTooltip')">
+        <a class="sh-band__logo" :href="siteLink(partnersHref)" :title="t('sharinghistory.band.partnersTooltip')">
           <span class="sh-band__partners">
             <i>{{ t('sharinghistory.band.partnersTitle') }}<br />{{ t('sharinghistory.band.partnerInstitutions') }}</i>
           </span>
@@ -52,7 +52,7 @@ const partnersHref = router.resolve({ name: 'partners' }).href
     </div>
     <div class="sh-band__column sh-band__column--links">
       <div class="sh-band__boxes">
-        <a class="sh-band__link" :href="sponsorsHref"><span>{{ t('sharinghistory.band.otherSponsors') }}</span></a>
+        <a class="sh-band__link" :href="siteLink(sponsorsHref)"><span>{{ t('sharinghistory.band.otherSponsors') }}</span></a>
         <a class="sh-band__link" href="https://www.museumwnf.org/about/support"><span>{{ t('sharinghistory.band.support') }}</span></a>
         <a
           class="sh-band__link"
